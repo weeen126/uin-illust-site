@@ -1,0 +1,21 @@
+# OS / editor noise
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp
+
+# Raw source files placed at homepage root should not be accidentally published
+/*.png
+/*.jpg
+/*.jpeg
+/*.webp
+/*.clip
+/*.md
+!README.md
+/_raw/
+/_inbox/
+
+# Optional local caches
+node_modules/
+__pycache__/
+*.pyc

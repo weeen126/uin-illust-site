@@ -1,0 +1,821 @@
+#!/usr/bin/env node
+/**
+ * 宇印のイラスト帳 — 静的サイトビルドスクリプト (Node.js標準機能のみ)
+ *
+ * 実行: node build.js
+ * Cloudflare Pages / GitHub Pages でもそのままビルドコマンドとして動作します。
+ *
+ * 生成物:
+ *   - data/works.json       (ギャラリー一覧用JSON)
+ *   - p/<slug>.html         (個別作品ページ / SEO・AdSense審査向け)
+ *   - sitemap.xml           (サイトマップ)
+ *   - robots.txt            (site.config.json の siteUrl を反映)
+ *   - ads.txt               (adsenseClient 設定時のみ自動生成)
+ *   - 各HTMLの広告タグ・フッター・サイト情報マーカーの同期
+ */
+const fs = require('fs');
+const path = require('path');
+
+const ROOT = __dirname;
+const CONFIG_FILE = path.join(ROOT, 'site.config.json');
+const WORKS_DIR = path.join(ROOT, 'works');
+const DATA_DIR = path.join(ROOT, 'data');
+const PAGES_DIR = path.join(ROOT, 'p');
+const COLLECTIONS_DIR = path.join(ROOT, 'c');
+const IMAGE_EXTS = ['.webp', '.jpg', '.jpeg', '.png', '.svg'];
+
+function readJson(filePath, fallback) {
+  if (!fs.existsSync(filePath)) return fallback;
+  return JSON.parse(fs.readFileSync(filePath, 'utf-8'));
+}
+
+function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function escapeXml(str) {
+  return escapeHtml(str);
+}
+
+/**
+ * フラット形式とObsidian/ComfyUI形式(YAML配列・ブロック文字列)の両方に対応したパーサー
+ */
+function parseFrontmatter(raw) {
+  const clean = raw.replace(/^\uFEFF/, '');
+  const match = clean.match(/^---\s*\r?\n([\s\S]*?)\r?\n---\s*\r?\n?([\s\S]*)$/);
+  const data = {};
+  let body = clean.trim();
+  if (!match) return { data, body };
+
+  body = match[2].trim();
+  const lines = match[1].split(/\r?\n/);
+  let currentKey = null;
+  let blockMode = null; // 'list' | 'scalar'
+  let blockLines = [];
+
+  const flush = () => {
+    if (!currentKey) return;
+    if (blockMode === 'list') {
+      data[currentKey] = blockLines.slice();
+    } else if (blockMode === 'scalar') {
+      data[currentKey] = blockLines.join('\n').trim();
+    }
+    currentKey = null;
+    blockMode = null;
+    blockLines = [];
+  };
+
+  for (const line of lines) {
+    // ブロック内のインデント行
+    if (currentKey && (line.startsWith('  ') || line.startsWith('\t') || line.trim() === '')) {
+      const trimmed = line.trim();
+      if (blockMode === 'list') {
+        if (trimmed.startsWith('- ')) {
+          blockLines.push(unquote(trimmed.slice(2).trim()));
+        } else if (trimmed !== '') {
+          blockLines.push(unquote(trimmed));
+        }
+        continue;
+      }
+      if (blockMode === 'scalar') {
+        blockLines.push(line.replace(/^\s{2}/, ''));
+        continue;
+      }
+      if (trimmed.startsWith('- ')) {
+        blockMode = 'list';
+        blockLines.push(unquote(trimmed.slice(2).trim()));
+        continue;
+      }
+      if (trimmed === '') continue;
+    }
+
+    const idx = line.indexOf(':');
+    if (idx === -1) continue;
+    flush();
+
+    const key = line.slice(0, idx).trim();
+    const val = line.slice(idx + 1).trim();
+
+    if (val === '|' || val === '|-' || val === '>' || val === '>-') {
+      currentKey = key;
+      blockMode = 'scalar';
+      blockLines = [];
+    } else if (val === '') {
+      currentKey = key;
+      blockMode = null;
+      blockLines = [];
+      data[key] = '';
+    } else if (val.startsWith('[') && val.endsWith(']')) {
+      data[key] = val
+        .slice(1, -1)
+        .split(',')
+        .map(v => unquote(v.trim()))
+        .filter(Boolean);
+    } else {
+      data[key] = unquote(val);
+    }
+  }
+  flush();
+  return { data, body };
+}
+
+function unquote(v) {
+  if ((v.startsWith('"') && v.endsWith('"')) || (v.startsWith("'") && v.endsWith("'"))) {
+    return v.slice(1, -1);
+  }
+  return v;
+}
+
+function normalizeDate(raw) {
+  if (!raw) return { sort: '', display: '', iso: '' };
+  const s = String(raw).trim();
+  const m = s.match(/(\d{4})[-./](\d{1,2})(?:[-./](\d{1,2}))?/);
+  if (!m) return { sort: s, display: s, iso: '' };
+  const y = m[1];
+  const mo = m[2].padStart(2, '0');
+  const d = m[3] ? m[3].padStart(2, '0') : '';
+  return {
+    sort: `${y}-${mo}-${d || '01'}`,
+    display: d ? `${y}.${mo}.${d}` : `${y}.${mo}`,
+    iso: d ? `${y}-${mo}-${d}` : `${y}-${mo}-01`
+  };
+}
+
+function makeSlug(raw, fallback) {
+  const cleaned = String(raw || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9_-]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  return cleaned || fallback;
+}
+
+function parseTags(rawTags, character) {
+  let list = [];
+  if (Array.isArray(rawTags)) {
+    list = rawTags.map(t => String(t).trim()).filter(Boolean);
+  } else if (typeof rawTags === 'string' && rawTags.trim()) {
+    list = rawTags.split(',').map(t => t.trim()).filter(Boolean);
+  }
+  if (character) {
+    String(character)
+      .split(/[・\/,]/)
+      .map(c => c.trim())
+      .filter(Boolean)
+      .forEach(c => {
+        if (!list.includes(c)) list.unshift(c);
+      });
+  }
+  // 重複除去
+  return [...new Set(list)];
+}
+
+function deriveNote(data, body) {
+  if (data.note) return String(data.note).trim();
+  // Obsidian形式の生Markdownから見出し・Wikiリンク・プロンプト解説を除外して最初の本文段落だけ使う
+  const lines = body
+    .split(/\r?\n/)
+    .map(l => l.trim())
+    .filter(l => l && !l.startsWith('#') && !l.startsWith('![[') && !l.startsWith('|') && !l.startsWith('- '));
+  return lines[0] || '';
+}
+
+function findMatchingImage(files, base, explicitName) {
+  if (explicitName) {
+    const clean = path.basename(explicitName);
+    if (files.includes(clean)) return clean;
+  }
+  for (const ext of IMAGE_EXTS) {
+    const candidate = files.find(f => f.toLowerCase() === (base + ext).toLowerCase());
+    if (candidate) return candidate;
+  }
+  return null;
+}
+
+function buildAdHeadTag(config) {
+  const client = (config.adsenseClient || '').trim();
+  if (!client) return '';
+  return `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${escapeHtml(client)}" crossorigin="anonymous"></script>`;
+}
+
+function buildAdUnit(config, slotKey, rating) {
+  const alt = config.altAdHtml || {};
+  const client = (config.adsenseClient || '').trim();
+  const slot = ((config.adsenseSlots || {})[slotKey] || '').trim();
+
+  // 水着・やや露出ありページでは AdSense を出さず、代替広告/アフィリエイト枠のみ表示
+  if (rating === 'swimsuit') {
+    const html = (alt.sensitive || alt[slotKey] || '').trim();
+    if (!html) return '';
+    return `<div class="ad-container"><div class="ad-label">広告</div>${html}</div>`;
+  }
+
+  if (client && slot) {
+    return `<div class="ad-container"><div class="ad-label">広告</div><ins class="adsbygoogle" style="display:block" data-ad-client="${escapeHtml(client)}" data-ad-slot="${escapeHtml(slot)}" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle = window.adsbygoogle || []).push({});</script></div>`;
+  }
+  const fallback = (alt[slotKey] || '').trim();
+  if (!fallback) return '';
+  return `<div class="ad-container"><div class="ad-label">広告</div>${fallback}</div>`;
+}
+
+function buildSupportBanner(config) {
+  const sb = config.supportBanner || {};
+  if (!sb.enabled || !sb.url) return '';
+  return `<section class="support-banner"><div><h3>${escapeHtml(sb.title || '制作支援のご案内')}</h3><p>${escapeHtml(sb.text || '')}</p></div><a class="support-btn" href="${escapeHtml(sb.url)}" target="_blank" rel="noopener">${escapeHtml(sb.buttonLabel || '支援ページを見る')}</a></section>`;
+}
+
+function buildFooterHtml(config, prefix) {
+  const year = new Date().getFullYear();
+  const s = config.social || {};
+  const links = [];
+  if (s.x) links.push(`<a href="${escapeHtml(s.x)}" target="_blank" rel="noopener">X</a>`);
+  if (s.pixiv) links.push(`<a href="${escapeHtml(s.pixiv)}" target="_blank" rel="noopener">pixiv</a>`);
+  if (s.bluesky) links.push(`<a href="${escapeHtml(s.bluesky)}" target="_blank" rel="noopener">Bluesky</a>`);
+  links.push(`<a href="${prefix}about.html">このサイトについて</a>`);
+  links.push(`<a href="${prefix}privacy.html">プライバシーポリシー</a>`);
+  links.push(`<a href="${prefix}contact.html">お問い合わせ</a>`);
+  return `<footer><div class="wrap"><div>© ${year} ${escapeHtml(config.siteName)} / ${escapeHtml(config.authorName)}</div><nav>${links.join('')}</nav></div></footer>`;
+}
+
+function buildHeaderHtml(config, prefix, activePage) {
+  const wordmark = escapeHtml(config.siteName).replace('の', '<span>の</span>');
+  const nav = [
+    { href: `${prefix}index.html`, key: 'home', label: 'ギャラリー' },
+    { href: `${prefix}about.html`, key: 'about', label: 'プロフィール' },
+    { href: `${prefix}contact.html`, key: 'contact', label: 'お問い合わせ' },
+    { href: `${prefix}privacy.html`, key: 'privacy', label: 'プライバシー' }
+  ]
+    .map(item => `<a href="${item.href}"${item.key === activePage ? ' class="active"' : ''}>${item.label}</a>`)
+    .join('');
+  return `<header class="site-head"><div class="wrap"><a class="wordmark" href="${prefix}index.html">${wordmark}</a><nav class="site-nav">${nav}</nav></div></header>`;
+}
+
+function buildContactBlock(config) {
+  const formUrl = (config.contactFormUrl || '').trim();
+  const email = (config.contactEmail || '').trim();
+  if (!formUrl && !email) {
+    return '';
+  }
+  const items = [];
+  if (formUrl) {
+    items.push(`<li>お問い合わせフォーム: <a href="${escapeHtml(formUrl)}" target="_blank" rel="noopener">フォームを開く</a></li>`);
+  }
+  if (email) {
+    items.push(`<li>メール: <a href="mailto:${escapeHtml(email)}">${escapeHtml(email)}</a></li>`);
+  }
+  return `\n      <h2>フォーム・メール</h2>\n      <ul>${items.join('')}</ul>\n      `;
+}
+
+function replaceMarker(html, name, replacement) {
+  const re = new RegExp(`(<!-- AUTO:${name} -->)[\\s\\S]*?(<!-- /AUTO:${name} -->)`, 'g');
+  return html.replace(re, `$1${replacement}$2`);
+}
+
+function detectCollection(data, tags, collections) {
+  if (data.collection) return String(data.collection).trim().toLowerCase();
+  const hay = [data.character || '', ...(tags || [])].join(' ');
+  if (hay.includes('宵花鏡') || hay.includes('鈴音')) return 'yoihana';
+  if (hay.includes('ユズハ')) return 'yuzuha';
+  if (hay.includes('アキナ')) return 'akina';
+  if (collections.some(c => c.slug === 'other')) return 'other';
+  return collections.length ? collections[0].slug : 'other';
+}
+
+function buildCollectionsGridHtml(collections, works) {
+  return collections.map(c => {
+    const cWorks = works.filter(w => w.collection === c.slug);
+    const generalCount = cWorks.filter(w => w.rating !== 'swimsuit').length;
+    const cover = c.cover || (cWorks[0] ? cWorks[0].image : '');
+    const countLabel = cWorks.length === 0
+      ? '準備中'
+      : generalCount === cWorks.length
+        ? `${cWorks.length} 作品`
+        : `${cWorks.length} 作品（全年齢 ${generalCount}）`;
+    const mediaHtml = cover
+      ? `<div class="collection-media"><img src="${escapeHtml(cover)}" alt="${escapeHtml(c.name)}の代表イラスト"><span class="collection-count">${escapeHtml(countLabel)}</span></div>`
+      : `<div class="collection-media is-empty"><span class="collection-placeholder">${escapeHtml(c.name)}</span><span class="collection-count">${escapeHtml(countLabel)}</span></div>`;
+    return `<a class="collection-card" href="c/${escapeHtml(c.slug)}.html">
+      ${mediaHtml}
+      <div class="collection-body">
+        <small>${escapeHtml(c.subtitle || 'COLLECTION')}</small>
+        <div class="collection-head">
+          <h3>${escapeHtml(c.name)}</h3>
+          <span class="collection-arrow">見る →</span>
+        </div>
+        <p>${escapeHtml(c.description || '')}</p>
+      </div>
+    </a>`;
+  }).join('\n    ');
+}
+
+function renderCollectionPage(col, allCollections, colWorks, config) {
+  const siteUrl = (config.siteUrl || '').replace(/\/+$/, '');
+  const canonical = siteUrl ? `${siteUrl}/c/${col.slug}.html` : '';
+  const coverWork = colWorks.find(w => w.rating !== 'swimsuit') || colWorks[0];
+  const ogImage = col.cover
+    ? (siteUrl ? `${siteUrl}/${col.cover}` : `../${col.cover}`)
+    : (coverWork ? (siteUrl ? `${siteUrl}/${coverWork.image}` : `../${coverWork.image}`) : '');
+
+  const hasGeneral = colWorks.some(w => w.rating !== 'swimsuit');
+  const hasSwimsuit = colWorks.some(w => w.rating === 'swimsuit');
+  const defaultRating = hasGeneral ? 'general' : 'all';
+
+  // 安全設計: 全年齢作品だけのページ、または初期表示が全年齢のときに控えめに AdSense を表示
+  const adHead = buildAdHeadTag(config);
+  const adTop = hasGeneral ? buildAdUnit(config, 'top', 'general') : '';
+  const supportHtml = buildSupportBanner(config);
+
+  const switcherHtml = allCollections.map(c =>
+    `<a href="${escapeHtml(c.slug)}.html"${c.slug === col.slug ? ' class="active"' : ''}>${escapeHtml(c.name)}</a>`
+  ).join('');
+
+  const worksJson = JSON.stringify(colWorks).replace(/</g, '\\u003c');
+
+  return `<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${escapeHtml(col.name)}｜${escapeHtml(config.siteName)}</title>
+<meta name="description" content="${escapeHtml(col.description || `${col.name}のイラスト一覧。`)}">
+${canonical ? `<link rel="canonical" href="${escapeHtml(canonical)}">` : ''}
+<meta property="og:type" content="website">
+<meta property="og:title" content="${escapeHtml(col.name)}｜${escapeHtml(config.siteName)}">
+<meta property="og:description" content="${escapeHtml(col.description || '')}">
+${ogImage ? `<meta property="og:image" content="${escapeHtml(ogImage)}">` : ''}
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+${adHead}
+</head>
+<body>
+${buildHeaderHtml(config, '../', 'home')}
+<main class="page">
+  <div class="wrap">
+    <p class="breadcrumb"><a href="../index.html">← ギャラリー一覧へ戻る</a></p>
+    <div class="collection-hero">
+      <small>${escapeHtml(col.subtitle || 'COLLECTION')}</small>
+      <h1>${escapeHtml(col.name)}</h1>
+      <p>${escapeHtml(col.description || '')}</p>
+    </div>
+    <nav class="collection-switcher" aria-label="コレクション切り替え">${switcherHtml}</nav>
+    ${adTop}
+    <div class="gallery-head">
+      <h2>作品一覧</h2>
+      <div class="count" id="galleryCount"></div>
+    </div>
+    ${(hasGeneral && hasSwimsuit) ? `<div class="rating-tabs" id="ratingTabs" aria-label="表示区分の切り替え">
+      <button type="button" data-rating="general" class="active">全年齢向け</button>
+      <button type="button" data-rating="swimsuit">水着・セクシー衣装</button>
+      <button type="button" data-rating="all">すべて表示</button>
+    </div>
+    <p class="rating-note" id="ratingNote">初期表示は全年齢向け作品です。水着ややや露出のある衣装作品はタブで切り替えられます。</p>` : ''}
+    <div class="tagbar" id="tagbar" aria-label="タグで絞り込み"></div>
+    <div class="grid" id="grid"></div>
+  </div>
+</main>
+<div class="wrap">
+  ${supportHtml}
+</div>
+${buildFooterHtml(config, '../')}
+
+<div class="modal-bg" id="modalBg" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <button class="modal-close" id="modalClose" aria-label="閉じる">×</button>
+    <div class="modal-figure"><img id="modalImg" src="" alt=""></div>
+    <div class="modal-info">
+      <h3 id="modalTitle"></h3>
+      <div class="tags" id="modalTags"></div>
+      <p class="note" id="modalNote"></p>
+      <div class="meta" id="modalMeta"></div>
+      <a class="btn-link" id="modalPageLink" href="#">詳細ページを開く</a>
+    </div>
+  </div>
+</div>
+
+<script>
+const WORKS = ${worksJson};
+let activeRating = '${defaultRating}';
+let activeTag = 'すべて';
+
+const ratingTabs = document.getElementById('ratingTabs');
+const ratingNote = document.getElementById('ratingNote');
+const tagbar = document.getElementById('tagbar');
+const grid = document.getElementById('grid');
+const galleryCount = document.getElementById('galleryCount');
+
+function getRatingFiltered() {
+  if (activeRating === 'all') return WORKS;
+  return WORKS.filter(w => (w.rating || 'general') === activeRating);
+}
+
+if (ratingTabs) {
+  ratingTabs.querySelectorAll('button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeRating = btn.dataset.rating;
+      activeTag = 'すべて';
+      ratingTabs.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      if (ratingNote) {
+        if (activeRating === 'swimsuit') {
+          ratingNote.textContent = '水着ややや露出のある衣装作品をまとめています（限定・過激なものは Patreon にて公開中）。';
+        } else if (activeRating === 'all') {
+          ratingNote.textContent = '全年齢向けと水着・セクシー衣装をすべて表示しています。';
+        } else {
+          ratingNote.textContent = '初期表示は全年齢向け作品です。水着ややや露出のある衣装作品はタブで切り替えられます。';
+        }
+      }
+      renderTagbar();
+      renderGrid();
+    });
+  });
+}
+
+function renderTagbar() {
+  tagbar.innerHTML = '';
+  const baseWorks = getRatingFiltered();
+  if (baseWorks.length <= 1) return;
+  const allTags = ['すべて', ...new Set(baseWorks.flatMap(w => w.tags || []))];
+  allTags.forEach(tag => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = tag;
+    if (tag === activeTag) btn.classList.add('active');
+    btn.addEventListener('click', () => {
+      activeTag = tag;
+      tagbar.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderGrid();
+    });
+    tagbar.appendChild(btn);
+  });
+}
+
+function renderGrid() {
+  grid.innerHTML = '';
+  const baseWorks = getRatingFiltered();
+  if (baseWorks.length === 0) {
+    galleryCount.textContent = '0 作品';
+    grid.innerHTML = '<div class="empty-state">このカテゴリーの作品は準備中です。</div>';
+    return;
+  }
+  const filtered = activeTag === 'すべて'
+    ? baseWorks
+    : baseWorks.filter(w => (w.tags || []).includes(activeTag));
+  galleryCount.textContent = filtered.length + ' 作品';
+
+  filtered.forEach(w => {
+    const card = document.createElement('a');
+    card.className = 'card in';
+    card.href = '../' + w.page;
+
+    if (w.rating === 'swimsuit' && activeRating === 'all') {
+      const badge = document.createElement('span');
+      badge.className = 'card-badge';
+      badge.textContent = '水着・衣装';
+      card.appendChild(badge);
+    }
+
+    const img = document.createElement('img');
+    img.src = '../' + (w.thumb || w.image);
+    img.alt = w.title;
+    img.loading = 'lazy';
+    card.appendChild(img);
+
+    const cap = document.createElement('div');
+    cap.className = 'cap';
+    const titleEl = document.createElement('div');
+    titleEl.className = 't';
+    titleEl.textContent = w.title;
+    cap.appendChild(titleEl);
+    if (w.tags && w.tags.length) {
+      const tagsEl = document.createElement('div');
+      tagsEl.className = 'tags';
+      tagsEl.textContent = w.tags.slice(0, 3).join(' / ');
+      cap.appendChild(tagsEl);
+    }
+    card.appendChild(cap);
+
+    card.addEventListener('click', (e) => {
+      if (!e.ctrlKey && !e.metaKey && !e.shiftKey) {
+        e.preventDefault();
+        openModal(w);
+      }
+    });
+    grid.appendChild(card);
+  });
+}
+
+const modalBg = document.getElementById('modalBg');
+const modalImg = document.getElementById('modalImg');
+function openModal(w) {
+  modalImg.src = '../' + w.image;
+  modalImg.alt = w.title;
+  document.getElementById('modalTitle').textContent = w.title;
+  const modalTags = document.getElementById('modalTags');
+  modalTags.innerHTML = '';
+  (w.tags || []).forEach(t => {
+    const s = document.createElement('span');
+    s.textContent = t;
+    modalTags.appendChild(s);
+  });
+  document.getElementById('modalNote').textContent = w.note || '制作メモは準備中です。';
+  const metaParts = [];
+  if (w.tool) metaParts.push('制作環境: ' + w.tool);
+  if (w.date) metaParts.push(w.date);
+  document.getElementById('modalMeta').textContent = metaParts.join(' ・ ');
+  document.getElementById('modalPageLink').href = '../' + w.page;
+  modalBg.classList.add('open');
+}
+document.getElementById('modalClose').addEventListener('click', () => modalBg.classList.remove('open'));
+modalBg.addEventListener('click', (e) => { if (e.target === modalBg) modalBg.classList.remove('open'); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') modalBg.classList.remove('open'); });
+
+renderTagbar();
+renderGrid();
+</script>
+</body>
+</html>
+`;
+}
+
+function syncStaticPage(fileName, config, activePage, collectionsHtml) {
+  const filePath = path.join(ROOT, fileName);
+  if (!fs.existsSync(filePath)) return;
+  let html = fs.readFileSync(filePath, 'utf-8');
+  html = replaceMarker(html, 'HEAD_ADS', buildAdHeadTag(config));
+  html = replaceMarker(html, 'HEADER', buildHeaderHtml(config, '', activePage));
+  html = replaceMarker(html, 'AD_TOP', buildAdUnit(config, 'top', 'general'));
+  html = replaceMarker(html, 'AD_MID', buildAdUnit(config, 'mid', 'general'));
+  if (collectionsHtml !== undefined) {
+    html = replaceMarker(html, 'COLLECTIONS', collectionsHtml);
+  }
+  html = replaceMarker(html, 'SUPPORT_BANNER', buildSupportBanner(config));
+  html = replaceMarker(html, 'CONTACT_BLOCK', buildContactBlock(config));
+  html = replaceMarker(html, 'FOOTER', buildFooterHtml(config, ''));
+  fs.writeFileSync(filePath, html, 'utf-8');
+}
+
+function renderWorkPage(w, prevWork, nextWork, config, colObj) {
+  const siteUrl = (config.siteUrl || '').replace(/\/+$/, '');
+  const canonical = siteUrl ? `${siteUrl}/p/${w.slug}.html` : '';
+  const ogImage = siteUrl ? `${siteUrl}/${w.image}` : `../${w.image}`;
+  const rating = w.rating === 'swimsuit' ? 'swimsuit' : 'general';
+  // 水着・やや露出ありページでは AdSense スクリプトを読み込まず安全に分離
+  const adHead = rating === 'swimsuit' ? '' : buildAdHeadTag(config);
+  const adWork = buildAdUnit(config, 'work', rating);
+  const supportHtml = buildSupportBanner(config);
+  const tagsHtml = w.tags.map(t => `<span>${escapeHtml(t)}</span>`).join('');
+  const metaRows = [];
+  if (w.character) metaRows.push(`<dt>キャラクター</dt><dd>${escapeHtml(w.character)}</dd>`);
+  metaRows.push(`<dt>区分</dt><dd>${rating === 'swimsuit' ? '水着・セクシー衣装' : '全年齢向け'}</dd>`);
+  if (w.tool) metaRows.push(`<dt>制作環境</dt><dd>${escapeHtml(w.tool)}</dd>`);
+  if (w.date) metaRows.push(`<dt>制作時期</dt><dd>${escapeHtml(w.date)}</dd>`);
+  if (w.width && w.height) metaRows.push(`<dt>画像サイズ</dt><dd>${w.width} × ${w.height} px</dd>`);
+
+  const pagerPrev = prevWork
+    ? `<a href="${encodeURIComponent(prevWork.slug)}.html">← ${escapeHtml(prevWork.title)}</a>`
+    : '<span></span>';
+  const pagerNext = nextWork
+    ? `<a href="${encodeURIComponent(nextWork.slug)}.html">${escapeHtml(nextWork.title)} →</a>`
+    : '<span></span>';
+
+  const desc = w.note || `${config.siteName}のオリジナルイラスト「${w.title}」。`;
+  return `<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${escapeHtml(w.title)}｜${escapeHtml(config.siteName)}</title>
+<meta name="description" content="${escapeHtml(desc)}">
+${canonical ? `<link rel="canonical" href="${escapeHtml(canonical)}">` : ''}
+<meta property="og:type" content="article">
+<meta property="og:title" content="${escapeHtml(w.title)}｜${escapeHtml(config.siteName)}">
+<meta property="og:description" content="${escapeHtml(desc)}">
+<meta property="og:image" content="${escapeHtml(ogImage)}">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+${adHead}
+</head>
+<body>
+${buildHeaderHtml(config, '../', 'home')}
+<main class="page">
+  <div class="wrap">
+    <p class="breadcrumb">${colObj ? `<a href="../c/${escapeHtml(colObj.slug)}.html">← ${escapeHtml(colObj.name)}の一覧へ戻る</a> ／ ` : ''}<a href="../index.html">ギャラリー一覧</a></p>
+    <div class="work-layout">
+      <div class="work-frame">
+        <img src="../${escapeHtml(w.image)}" alt="${escapeHtml(w.title)}"${w.width ? ` width="${w.width}"` : ''}${w.height ? ` height="${w.height}"` : ''}>
+      </div>
+      <div class="work-info">
+        <h1>${escapeHtml(w.title)}</h1>
+        ${tagsHtml ? `<div class="work-tags">${tagsHtml}</div>` : ''}
+        <p class="work-note">${escapeHtml(w.note || '制作メモは準備中です。')}</p>
+        ${metaRows.length ? `<div class="work-meta"><dl>${metaRows.join('')}</dl></div>` : ''}
+      </div>
+    </div>
+    ${adWork}
+    ${supportHtml}
+    <nav class="work-pager" aria-label="前後の作品">${pagerPrev}${pagerNext}</nav>
+  </div>
+</main>
+${buildFooterHtml(config, '../')}
+</body>
+</html>
+`;
+}
+
+function writeSitemapAndRobots(works, collections, config) {
+  const siteUrl = (config.siteUrl || '').replace(/\/+$/, '');
+  if (!siteUrl) return;
+  const today = new Date().toISOString().slice(0, 10);
+  const urls = [
+    { loc: `${siteUrl}/`, lastmod: today },
+    { loc: `${siteUrl}/about.html`, lastmod: today },
+    { loc: `${siteUrl}/contact.html`, lastmod: today },
+    { loc: `${siteUrl}/privacy.html`, lastmod: today },
+    ...collections.map(c => ({
+      loc: `${siteUrl}/c/${encodeURIComponent(c.slug)}.html`,
+      lastmod: today
+    })),
+    ...works.map(w => ({
+      loc: `${siteUrl}/p/${encodeURIComponent(w.slug)}.html`,
+      lastmod: w.dateIso || today
+    }))
+  ];
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls.map(u => `  <url><loc>${escapeXml(u.loc)}</loc><lastmod>${escapeXml(u.lastmod)}</lastmod></url>`).join('\n')}
+</urlset>
+`;
+  fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), xml, 'utf-8');
+  fs.writeFileSync(
+    path.join(ROOT, 'robots.txt'),
+    `User-agent: *\nAllow: /\n\nSitemap: ${siteUrl}/sitemap.xml\n`,
+    'utf-8'
+  );
+}
+
+function writeAdsTxt(config) {
+  const client = (config.adsenseClient || '').trim();
+  const m = client.match(/pub-\d+/);
+  if (!m) return;
+  const content = `google.com, ${m[0]}, DIRECT, f08c47fec0942fa0\n`;
+  fs.writeFileSync(path.join(ROOT, 'ads.txt'), content, 'utf-8');
+}
+
+function main() {
+  const config = readJson(CONFIG_FILE, {
+    siteName: '宇印のイラスト帳',
+    siteUrl: '',
+    authorName: '宇IN（ウイン）',
+    social: {}
+  });
+
+  if (!fs.existsSync(WORKS_DIR)) {
+    fs.mkdirSync(WORKS_DIR, { recursive: true });
+  }
+  if (!fs.existsSync(DATA_DIR)) {
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+  }
+  if (!fs.existsSync(PAGES_DIR)) {
+    fs.mkdirSync(PAGES_DIR, { recursive: true });
+  }
+  if (!fs.existsSync(COLLECTIONS_DIR)) {
+    fs.mkdirSync(COLLECTIONS_DIR, { recursive: true });
+  }
+
+  // 古い生成ページを掃除
+  for (const f of fs.readdirSync(PAGES_DIR)) {
+    if (f.endsWith('.html')) fs.unlinkSync(path.join(PAGES_DIR, f));
+  }
+  for (const f of fs.readdirSync(COLLECTIONS_DIR)) {
+    if (f.endsWith('.html')) fs.unlinkSync(path.join(COLLECTIONS_DIR, f));
+  }
+
+  const collections = Array.isArray(config.collections) ? config.collections : [];
+
+  const files = fs.readdirSync(WORKS_DIR);
+  const mdFiles = files.filter(f => {
+    const low = f.toLowerCase();
+    return low.endsWith('.md') && low !== 'readme.md' && !f.startsWith('_');
+  });
+
+  const works = [];
+  const usedSlugs = new Set();
+
+  mdFiles.forEach((mdFile, idx) => {
+    const base = mdFile.slice(0, -3);
+    const raw = fs.readFileSync(path.join(WORKS_DIR, mdFile), 'utf-8');
+    const { data, body } = parseFrontmatter(raw);
+
+    if (String(data.published).toLowerCase() === 'false') {
+      console.log(`ℹ️  非公開のためスキップ: ${mdFile}`);
+      return;
+    }
+
+    const imageFile = findMatchingImage(files, base, data.image);
+    if (!imageFile) {
+      console.warn(`⚠️  ${mdFile} に対応する画像が見つからないためスキップしました`);
+      return;
+    }
+
+    const thumbCandidate = data.thumb
+      ? path.basename(data.thumb)
+      : files.find(f => f.toLowerCase() === `${base}-thumb.webp`.toLowerCase());
+    const thumbFile = thumbCandidate && files.includes(thumbCandidate) ? thumbCandidate : imageFile;
+
+    const dateInfo = normalizeDate(data.date || data.created);
+    const tags = parseTags(data.tags, data.character || '');
+    const defaultSlug = `w-${String(idx + 1).padStart(3, '0')}`;
+    let slug = makeSlug(data.slug || base, defaultSlug);
+    let suffix = 2;
+    while (usedSlugs.has(slug)) {
+      slug = `${makeSlug(data.slug || base, defaultSlug)}-${suffix++}`;
+    }
+    usedSlugs.add(slug);
+
+    const tool =
+      data.tool ||
+      (tags.some(t => t.toLowerCase() === 'comfyui') ? 'ComfyUI' : '');
+
+    works.push({
+      slug,
+      title: data.title || base,
+      character: data.character || '',
+      tags,
+      note: deriveNote(data, body),
+      tool,
+      date: dateInfo.display,
+      dateIso: dateInfo.iso,
+      dateSort: dateInfo.sort,
+      rating: String(data.rating || 'general').toLowerCase() === 'swimsuit' ? 'swimsuit' : 'general',
+      collection: detectCollection(data, tags, collections),
+      span: ['tall', 'wide', 'big'].includes(data.span) ? data.span : '',
+      image: `works/${imageFile}`,
+      thumb: `works/${thumbFile}`,
+      width: Number(data.width) || 0,
+      height: Number(data.height) || 0,
+      featured: String(data.featured).toLowerCase() === 'true',
+      page: `p/${slug}.html`
+    });
+  });
+
+  works.sort((a, b) =>
+    (Number(b.featured) - Number(a.featured)) ||
+    (b.dateSort || '').localeCompare(a.dateSort || '') ||
+    (Number(b.span === 'big') - Number(a.span === 'big')) ||
+    a.slug.localeCompare(b.slug)
+  );
+  works.forEach((w, i) => {
+    w.id = i + 1;
+    delete w.dateSort;
+  });
+
+  // data/works.json 出力
+  fs.writeFileSync(path.join(DATA_DIR, 'works.json'), JSON.stringify(works, null, 2), 'utf-8');
+
+  // コレクションページ生成
+  collections.forEach(col => {
+    const colWorks = works.filter(w => w.collection === col.slug);
+    fs.writeFileSync(
+      path.join(COLLECTIONS_DIR, `${col.slug}.html`),
+      renderCollectionPage(col, collections, colWorks, config),
+      'utf-8'
+    );
+  });
+
+  // 個別作品ページ生成
+  works.forEach((w, i) => {
+    const prevWork = i > 0 ? works[i - 1] : null;
+    const nextWork = i < works.length - 1 ? works[i + 1] : null;
+    const colObj = collections.find(c => c.slug === w.collection) || null;
+    fs.writeFileSync(
+      path.join(PAGES_DIR, `${w.slug}.html`),
+      renderWorkPage(w, prevWork, nextWork, config, colObj),
+      'utf-8'
+    );
+  });
+
+  // 静的ページのマーカー同期
+  const collectionsHtml = buildCollectionsGridHtml(collections, works);
+  ['index.html', 'about.html', 'privacy.html', 'contact.html'].forEach(f => {
+    const key = f === 'index.html' ? 'home' : f.replace('.html', '');
+    syncStaticPage(f, config, key, f === 'index.html' ? collectionsHtml : undefined);
+  });
+
+  writeSitemapAndRobots(works, collections, config);
+  writeAdsTxt(config);
+
+  console.log(`✅ ${works.length} 件の作品 / ${collections.length} コレクションをビルドしました -> data/works.json, c/*.html, p/*.html, sitemap.xml`);
+}
+
+main();

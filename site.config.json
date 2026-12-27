@@ -1,0 +1,78 @@
+{
+  "siteName": "宇印のイラスト帳",
+  "siteUrl": "https://example.com",
+  "authorName": "宇IN（ウイン）",
+  "tagline": "描いたものを、ここに並べています",
+  "description": "オリジナルキャラクター「ユズハ」「アキナ」を中心に、全年齢向け作品から水着・衣装バリエーションまで制作メモとともにまとめたイラストギャラリーです。",
+  "contactEmail": "",
+  "contactFormUrl": "",
+  "defaultRating": "general",
+  "adsenseClient": "",
+  "adsenseSlots": {
+    "top": "",
+    "mid": "",
+    "work": ""
+  },
+  "altAdHtml": {
+    "top": "",
+    "mid": "",
+    "work": "",
+    "sensitive": ""
+  },
+  "supportBanner": {
+    "enabled": true,
+    "title": "限定イラスト・高解像度版は Patreon で公開中",
+    "text": "ブログに掲載していない衣装差分や限定シリーズを月額サポーター向けに公開しています。活動を応援していただける方はぜひご覧ください。",
+    "buttonLabel": "Patreon を見る",
+    "url": "https://www.patreon.com/cw/weeen127"
+  },
+  "social": {
+    "x": "https://x.com/weeen127",
+    "pixiv": "https://www.pixiv.net/users/779134",
+    "bluesky": "https://bsky.app/profile/weeen127.bsky.social",
+    "instagram": "https://www.instagram.com/uin_bakueki/",
+    "threads": "https://www.threads.com/@uin_bakueki",
+    "deviantart": "https://www.deviantart.com/weeen127",
+    "patreon": "https://www.patreon.com/cw/weeen127"
+  },
+  "collections": [
+    {
+      "slug": "yuzuha",
+      "name": "ユズハ",
+      "subtitle": "オリジナルキャラクター",
+      "description": "オレンジ色のサイドポニーと緑のシュシュ、猫耳がトレードマーク。季節の日常や衣装バリエーションをまとめています。",
+      "cover": "works/yuzuha-christmas-box.webp"
+    },
+    {
+      "slug": "akina",
+      "name": "アキナ",
+      "subtitle": "オリジナルキャラクター",
+      "description": "水色の髪と眼鏡が印象的なオリジナルキャラクター。日常の静かな瞬間やクラシカルな装いを中心に収録しています。",
+      "cover": "works/akina-winter-maid.webp"
+    },
+    {
+      "slug": "yoihana",
+      "name": "宵花鏡",
+      "subtitle": "オリジナル世界観シリーズ",
+      "description": "月が出る夜だけ開く境界の花街「宵花町」と、金縁の窓「花鏡」に生きる住人たちを描く和風ファンタジーシリーズです。",
+      "cover": "works/yoihana-suzune.webp"
+    },
+    {
+      "slug": "other",
+      "name": "その他",
+      "subtitle": "単発・その他の作品",
+      "description": "ユズハ・アキナ・宵花鏡以外のオリジナルイラストや単発作品をまとめています。",
+      "cover": ""
+    }
+  ],
+  "characters": [
+    {
+      "name": "ユズハ",
+      "summary": "オレンジ色の髪を右寄りの高めのサイドポニーにまとめたオリジナルキャラクター。緑色のリボンと猫耳がトレードマーク。明るい表情や季節の装いを中心に描いています。"
+    },
+    {
+      "name": "アキナ",
+      "summary": "オリジナルキャラクターのひとり。日常シーンや衣装バリエーション、光の表現を試す作品で登場します。"
+    }
+  ]
+}

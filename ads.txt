@@ -1,0 +1,3 @@
+# Google AdSense の審査通過後、管理画面に表示される ads.txt の1行をここに貼り付けてください。
+# 例: google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0
+# (site.config.json に adsenseClient を設定すれば node build.js が自動生成します)

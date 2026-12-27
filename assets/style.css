@@ -35,8 +35,8 @@ img{ max-width: 100%; display: block; }
 
 /* ---------- header ---------- */
 header.site-head{
-  border-bottom: 1px solid var(--line);
-  background: rgba(0, 0, 0, 0.92);
+  border-bottom: 1px solid #3A3A3D;
+  background: rgba(36, 36, 38, 0.96);
   backdrop-filter: blur(6px);
   position: sticky; top: 0; z-index: 20;
 }
@@ -60,11 +60,11 @@ nav.site-nav{
   display: flex; gap: 20px; flex-wrap: wrap; align-items: center;
 }
 nav.site-nav a{
-  font-size: 14px; color: var(--ink-soft); padding: 4px 0;
+  font-size: 14px; color: #C8C4BC; padding: 4px 0;
   border-bottom: 1px solid transparent; white-space: nowrap;
 }
 nav.site-nav a:hover, nav.site-nav a.active{
-  color: var(--ink); text-decoration: none; border-bottom-color: var(--accent-red);
+  color: #FFFFFF; text-decoration: none; border-bottom-color: var(--accent-red);
 }
 
 /* ---------- hero ---------- */

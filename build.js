@@ -370,6 +370,7 @@ ${buildHeaderHtml(config, '../', 'home')}
       <h2>作品一覧</h2>
       <div class="count" id="galleryCount"></div>
     </div>
+    <p class="gallery-notice">※ 当サイトに掲載しているイラストの無断転載・再配布・AI学習（機械学習・画像生成モデルの学習データ等への利用）を禁止します。（No AI training / No unauthorized reproduction）</p>
     ${(hasGeneral && hasSwimsuit) ? `<div class="rating-tabs" id="ratingTabs" aria-label="表示区分の切り替え">
       <button type="button" data-rating="general" class="active">全年齢向け</button>
       <button type="button" data-rating="swimsuit">水着・セクシー衣装</button>
@@ -620,6 +621,7 @@ ${buildHeaderHtml(config, '../', 'home')}
         ${tagsHtml ? `<div class="work-tags">${tagsHtml}</div>` : ''}
         <p class="work-note">${escapeHtml(w.note || '制作メモは準備中です。')}</p>
         ${metaRows.length ? `<div class="work-meta"><dl>${metaRows.join('')}</dl></div>` : ''}
+        <p class="work-notice">※ 無断転載・再配布・AI学習への利用を禁止します。（No AI training）</p>
       </div>
     </div>
     ${adWork}

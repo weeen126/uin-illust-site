@@ -66,6 +66,25 @@ nav.site-nav a{
 nav.site-nav a:hover, nav.site-nav a.active{
   color: #FFFFFF; text-decoration: none; border-bottom-color: var(--accent-red);
 }
+.lang-switch{
+  display: inline-flex; align-items: center; gap: 6px;
+  border: 1px solid #4A4A4F;
+  background: rgba(0, 0, 0, .35);
+  padding: 3px 9px;
+  font-size: 12px;
+  color: #888;
+  white-space: nowrap;
+}
+.lang-switch button{
+  background: none; border: none; padding: 2px 3px; cursor: pointer;
+  font-family: inherit; font-size: 12px; font-weight: 500;
+  color: #B4B0A8; letter-spacing: .04em;
+}
+.lang-switch button:hover{ color: #FFFFFF; }
+.lang-switch button.active{
+  color: #FFFFFF;
+  border-bottom: 2px solid var(--accent-red);
+}
 
 /* ---------- hero ---------- */
 .hero{ padding: 52px 0 44px; }

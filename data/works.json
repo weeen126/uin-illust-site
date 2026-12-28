@@ -2,6 +2,7 @@
   {
     "slug": "yoihana-suzune",
     "title": "椿茶屋の招き猫・鈴音（宵花鏡）",
+    "titleEn": "Suzune, the Camellia Teahouse Cat (Yoihana Kagami)",
     "character": "鈴音",
     "tags": [
       "オリジナル",
@@ -11,6 +12,7 @@
       "メイド"
     ],
     "note": "オリジナル企画『宵花鏡（よいはなががみ）』花鏡亭の黒猫娘・鈴音です。金縁の額縁から溢れる椿と満月を背景に、抹茶と三色団子を携えて迎える一枚に仕上げました。",
+    "noteEn": "Suzune, the black-cat attendant of Hanakagami-tei in the original Yoihana Kagami series. Framed by blooming camellias and a golden full moon, she greets guests with matcha tea and three-color dango.",
     "tool": "ComfyUI",
     "date": "2026.12.26",
     "dateIso": "2026-12-26",
@@ -28,6 +30,7 @@
   {
     "slug": "yuzuha-christmas-box",
     "title": "プレゼント箱で眠るサンタユズハ",
+    "titleEn": "Santa Yuzuha Sleeping in a Gift Box",
     "character": "ユズハ",
     "tags": [
       "オリジナル",
@@ -37,6 +40,7 @@
       "日常"
     ],
     "note": "暖炉の灯りとツリーに照らされた部屋で、大きなプレゼント箱に丸まって眠るサンタ姿のユズハです。クッキーや寄り添う黒猫を添えて、静かで温かい聖夜の雰囲気を描きました。",
+    "noteEn": "Yuzuha in a Santa outfit curled up fast asleep inside a giant gift box, lit by a warm fireplace and Christmas tree. Paired with cookies and a napping black kitten for a cozy holiday night.",
     "tool": "ComfyUI",
     "date": "2026.12.24",
     "dateIso": "2026-12-24",
@@ -54,6 +58,7 @@
   {
     "slug": "akina-winter-maid",
     "title": "赤いケープと冬のメイドアキナ",
+    "titleEn": "Akina in a Winter Red-Cape Maid Outfit",
     "character": "アキナ",
     "tags": [
       "オリジナル",
@@ -63,6 +68,7 @@
       "メイド"
     ],
     "note": "柔らかい逆光のカーテンを背景に、白いファー付きケープのクラシカルな赤いメイド服を着たアキナを描きました。濃いボルドーと白フリルの対比、静かな眼差しが見どころです。",
+    "noteEn": "Akina wearing a classic crimson maid dress with a fur-trimmed cape against soft backlit curtains. Highlighting the contrast between deep burgundy, white frills, and her calm gaze.",
     "tool": "ComfyUI",
     "date": "2026.12.17",
     "dateIso": "2026-12-17",
@@ -80,6 +86,7 @@
   {
     "slug": "yuzuha-sailor-crouch",
     "title": "夕暮れ廊下のセーラー服ユズハ",
+    "titleEn": "Yuzuha in a Sailor Uniform at Dusk",
     "character": "ユズハ",
     "tags": [
       "オリジナル",
@@ -88,6 +95,7 @@
       "衣装"
     ],
     "note": "夕暮れの光が差し込む学校の廊下で、ローアングルから見上げるように描いたセーラー服のユズハです。逆光に透ける髪のハイライトと、少し得意げな微笑みにこだわりました。",
+    "noteEn": "A low-angle illustration of Yuzuha in a sailor uniform in a school hallway bathed in sunset light. Focusing on backlit hair highlights and a playful, confident smile.",
     "tool": "ComfyUI",
     "date": "2026.12.01",
     "dateIso": "2026-12-01",
@@ -105,6 +113,7 @@
   {
     "slug": "akina-train-reading",
     "title": "陽だまりの電車で読書するアキナ",
+    "titleEn": "Akina Reading on a Sunlit Train",
     "character": "アキナ",
     "tags": [
       "オリジナル",
@@ -113,6 +122,7 @@
       "制服"
     ],
     "note": "午後の光が差し込む電車内で、イヤホンをつけながら本を開くアキナのワンシーンです。青みがかった車内の影と窓外のやわらかな陽ざしのコントラストを意識しました。",
+    "noteEn": "A quiet afternoon scene of Akina reading a book with earphones on a train. Focusing on the contrast between cool interior shadows and warm sunlight streaming through the windows.",
     "tool": "ComfyUI",
     "date": "2026.11.26",
     "dateIso": "2026-11-26",
@@ -130,6 +140,7 @@
   {
     "slug": "akina-sakura-miko",
     "title": "桜舞う境内の巫女アキナ",
+    "titleEn": "Akina the Shrine Maiden Amid Falling Sakura",
     "character": "アキナ",
     "tags": [
       "オリジナル",
@@ -138,6 +149,7 @@
       "衣装"
     ],
     "note": "春風が吹く桜の境内で、緋袴をそっとつまみ上げた巫女姿のアキナを描きました。舞い散る花びらと白い椿の髪飾り、頬を染めた少し照れくさそうな表情にまとめています。",
+    "noteEn": "Akina as a shrine maiden beneath drifting cherry blossom petals in spring. Accented with a white camellia hair ornament and a slightly shy, blushing expression.",
     "tool": "ComfyUI",
     "date": "2026.11.22",
     "dateIso": "2026-11-22",
@@ -155,6 +167,7 @@
   {
     "slug": "akina-track-break",
     "title": "トラック横でひと息つくアキナ",
+    "titleEn": "Akina Taking a Break by the Track",
     "character": "アキナ",
     "tags": [
       "オリジナル",
@@ -163,6 +176,7 @@
       "体操服"
     ],
     "note": "晴れたグラウンドのベンチで、ペットボトルを手に水分補給するアキナの体操服イラストです。夏の強い日差しと木漏れ日、透明感のある水の反射を表現しました。",
+    "noteEn": "Akina resting on a bench beside a sunlit athletic track with a bottle of water. Focusing on bright summer light, dappled shade, and clear reflections on the bottle.",
     "tool": "ComfyUI",
     "date": "2026.11.21",
     "dateIso": "2026-11-21",

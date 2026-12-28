@@ -225,7 +225,10 @@ function buildAdUnit(config, slotKey, rating) {
 function buildSupportBanner(config) {
   const sb = config.supportBanner || {};
   if (!sb.enabled || !sb.url) return '';
-  return `<section class="support-banner"><div><h3>${escapeHtml(sb.title || '制作支援のご案内')}</h3><p>${escapeHtml(sb.text || '')}</p></div><a class="support-btn" href="${escapeHtml(sb.url)}" target="_blank" rel="noopener">${escapeHtml(sb.buttonLabel || '支援ページを見る')}</a></section>`;
+  const titleEn = sb.titleEn ? ` data-i18n-en="${escapeHtml(sb.titleEn)}"` : '';
+  const textEn = sb.textEn ? ` data-i18n-en="${escapeHtml(sb.textEn)}"` : '';
+  const btnEn = sb.buttonLabelEn ? ` data-i18n-en="${escapeHtml(sb.buttonLabelEn)}"` : '';
+  return `<section class="support-banner"><div><h3${titleEn}>${escapeHtml(sb.title || '制作支援のご案内')}</h3><p${textEn}>${escapeHtml(sb.text || '')}</p></div><a class="support-btn" href="${escapeHtml(sb.url)}" target="_blank" rel="noopener"${btnEn}>${escapeHtml(sb.buttonLabel || '支援ページを見る')}</a></section>`;
 }
 
 function buildFooterHtml(config, prefix) {
@@ -235,23 +238,26 @@ function buildFooterHtml(config, prefix) {
   if (s.x) links.push(`<a href="${escapeHtml(s.x)}" target="_blank" rel="noopener">X</a>`);
   if (s.pixiv) links.push(`<a href="${escapeHtml(s.pixiv)}" target="_blank" rel="noopener">pixiv</a>`);
   if (s.bluesky) links.push(`<a href="${escapeHtml(s.bluesky)}" target="_blank" rel="noopener">Bluesky</a>`);
-  links.push(`<a href="${prefix}about.html">このサイトについて</a>`);
-  links.push(`<a href="${prefix}privacy.html">プライバシーポリシー</a>`);
-  links.push(`<a href="${prefix}contact.html">お問い合わせ</a>`);
-  return `<footer><div class="wrap"><div>© ${year} ${escapeHtml(config.siteName)} / ${escapeHtml(config.authorName)}</div><nav>${links.join('')}</nav></div></footer>`;
+  links.push(`<a href="${prefix}about.html" data-i18n-en="About">このサイトについて</a>`);
+  links.push(`<a href="${prefix}privacy.html" data-i18n-en="Privacy Policy">プライバシーポリシー</a>`);
+  links.push(`<a href="${prefix}contact.html" data-i18n-en="Contact">お問い合わせ</a>`);
+  const copyEn = `© ${year} ${config.siteNameEn || config.siteName} / ${config.authorNameEn || config.authorName}`;
+  return `<footer><div class="wrap"><div data-i18n-en="${escapeHtml(copyEn)}">© ${year} ${escapeHtml(config.siteName)} / ${escapeHtml(config.authorName)}</div><nav>${links.join('')}</nav></div></footer>`;
 }
 
 function buildHeaderHtml(config, prefix, activePage) {
   const wordmark = escapeHtml(config.siteName).replace('の', '<span>の</span>');
+  const wordmarkEn = escapeHtml(config.siteNameEn || config.siteName);
   const nav = [
-    { href: `${prefix}index.html`, key: 'home', label: 'ギャラリー' },
-    { href: `${prefix}about.html`, key: 'about', label: 'プロフィール' },
-    { href: `${prefix}contact.html`, key: 'contact', label: 'お問い合わせ' },
-    { href: `${prefix}privacy.html`, key: 'privacy', label: 'プライバシー' }
+    { href: `${prefix}index.html`, key: 'home', label: 'ギャラリー', en: 'Gallery' },
+    { href: `${prefix}about.html`, key: 'about', label: 'プロフィール', en: 'About' },
+    { href: `${prefix}contact.html`, key: 'contact', label: 'お問い合わせ', en: 'Contact' },
+    { href: `${prefix}privacy.html`, key: 'privacy', label: 'プライバシー', en: 'Privacy' }
   ]
-    .map(item => `<a href="${item.href}"${item.key === activePage ? ' class="active"' : ''}>${item.label}</a>`)
+    .map(item => `<a href="${item.href}"${item.key === activePage ? ' class="active"' : ''} data-i18n-en="${item.en}">${item.label}</a>`)
     .join('');
-  return `<header class="site-head"><div class="wrap"><a class="wordmark" href="${prefix}index.html">${wordmark}</a><nav class="site-nav">${nav}</nav></div></header>`;
+  const langSwitch = '<div class="lang-switch" role="group" aria-label="Language switcher"><button type="button" data-lang="ja">JP</button><span aria-hidden="true">/</span><button type="button" data-lang="en">EN</button></div>';
+  return `<header class="site-head"><div class="wrap"><a class="wordmark" href="${prefix}index.html" data-i18n-html-en="${wordmarkEn}">${wordmark}</a><nav class="site-nav">${nav}</nav>${langSwitch}</div></header>`;
 }
 
 function buildContactBlock(config) {
@@ -295,21 +301,33 @@ function buildCollectionsGridHtml(collections, works) {
       : generalCount === cWorks.length
         ? `${cWorks.length} 作品`
         : `${cWorks.length} 作品（全年齢 ${generalCount}）`;
+    const countEn = cWorks.length === 0
+      ? 'Coming soon'
+      : generalCount === cWorks.length
+        ? `${cWorks.length} ${cWorks.length === 1 ? 'work' : 'works'}`
+        : `${cWorks.length} works (${genCountLabel(generalCount)})`;
+    const nameEn = c.nameEn ? ` data-i18n-en="${escapeHtml(c.nameEn)}"` : '';
+    const subEn = c.subtitleEn ? ` data-i18n-en="${escapeHtml(c.subtitleEn)}"` : '';
+    const descEn = c.descriptionEn ? ` data-i18n-en="${escapeHtml(c.descriptionEn)}"` : '';
     const mediaHtml = cover
-      ? `<div class="collection-media"><img src="${escapeHtml(cover)}" alt="${escapeHtml(c.name)}の代表イラスト"><span class="collection-count">${escapeHtml(countLabel)}</span></div>`
-      : `<div class="collection-media is-empty"><span class="collection-placeholder">${escapeHtml(c.name)}</span><span class="collection-count">${escapeHtml(countLabel)}</span></div>`;
+      ? `<div class="collection-media"><img src="${escapeHtml(cover)}" alt="${escapeHtml(c.name)}"><span class="collection-count" data-i18n-en="${escapeHtml(countEn)}">${escapeHtml(countLabel)}</span></div>`
+      : `<div class="collection-media is-empty"><span class="collection-placeholder"${nameEn}>${escapeHtml(c.name)}</span><span class="collection-count" data-i18n-en="${escapeHtml(countEn)}">${escapeHtml(countLabel)}</span></div>`;
     return `<a class="collection-card" href="c/${escapeHtml(c.slug)}.html">
       ${mediaHtml}
       <div class="collection-body">
-        <small>${escapeHtml(c.subtitle || 'COLLECTION')}</small>
+        <small${subEn}>${escapeHtml(c.subtitle || 'COLLECTION')}</small>
         <div class="collection-head">
-          <h3>${escapeHtml(c.name)}</h3>
-          <span class="collection-arrow">見る →</span>
+          <h3${nameEn}>${escapeHtml(c.name)}</h3>
+          <span class="collection-arrow" data-i18n-en="View →">見る →</span>
         </div>
-        <p>${escapeHtml(c.description || '')}</p>
+        <p${descEn}>${escapeHtml(c.description || '')}</p>
       </div>
     </a>`;
   }).join('\n    ');
+}
+
+function genCountLabel(gen) {
+  return `${gen} All Ages`;
 }
 
 function renderCollectionPage(col, allCollections, colWorks, config) {
@@ -330,10 +348,14 @@ function renderCollectionPage(col, allCollections, colWorks, config) {
   const supportHtml = buildSupportBanner(config);
 
   const switcherHtml = allCollections.map(c =>
-    `<a href="${escapeHtml(c.slug)}.html"${c.slug === col.slug ? ' class="active"' : ''}>${escapeHtml(c.name)}</a>`
+    `<a href="${escapeHtml(c.slug)}.html"${c.slug === col.slug ? ' class="active"' : ''} data-i18n-en="${escapeHtml(c.nameEn || c.name)}">${escapeHtml(c.name)}</a>`
   ).join('');
 
   const worksJson = JSON.stringify(colWorks).replace(/</g, '\\u003c');
+  const colNameEn = col.nameEn || col.name;
+  const colSubEn = col.subtitleEn || col.subtitle || 'COLLECTION';
+  const colDescEn = col.descriptionEn || col.description || '';
+  const pageTitleEn = `${colNameEn}｜${config.siteNameEn || config.siteName}`;
 
   return `<!DOCTYPE html>
 <html lang="ja">
@@ -354,29 +376,29 @@ ${ogImage ? `<meta property="og:image" content="${escapeHtml(ogImage)}">` : ''}
 <link rel="stylesheet" href="../assets/style.css">
 ${adHead}
 </head>
-<body>
+<body data-i18n-title-en="${escapeHtml(pageTitleEn)}">
 ${buildHeaderHtml(config, '../', 'home')}
 <main class="page">
   <div class="wrap">
-    <p class="breadcrumb"><a href="../index.html">← ギャラリー一覧へ戻る</a></p>
+    <p class="breadcrumb"><a href="../index.html" data-i18n-en="← Back to Gallery">← ギャラリー一覧へ戻る</a></p>
     <div class="collection-hero">
-      <small>${escapeHtml(col.subtitle || 'COLLECTION')}</small>
-      <h1>${escapeHtml(col.name)}</h1>
-      <p>${escapeHtml(col.description || '')}</p>
+      <small data-i18n-en="${escapeHtml(colSubEn)}">${escapeHtml(col.subtitle || 'COLLECTION')}</small>
+      <h1 data-i18n-en="${escapeHtml(colNameEn)}">${escapeHtml(col.name)}</h1>
+      <p data-i18n-en="${escapeHtml(colDescEn)}">${escapeHtml(col.description || '')}</p>
     </div>
     <nav class="collection-switcher" aria-label="コレクション切り替え">${switcherHtml}</nav>
     ${adTop}
     <div class="gallery-head">
-      <h2>作品一覧</h2>
+      <h2 data-i18n-en="Works">作品一覧</h2>
       <div class="count" id="galleryCount"></div>
     </div>
-    <p class="gallery-notice">※ 当サイトに掲載しているイラストの無断転載・再配布・AI学習（機械学習・画像生成モデルの学習データ等への利用）を禁止します。（No AI training / No unauthorized reproduction）</p>
+    <p class="gallery-notice" data-i18n-en="※ Unauthorized reproduction, redistribution, and AI training (using images for machine learning or image-generation datasets) are strictly prohibited.">※ 当サイトに掲載しているイラストの無断転載・再配布・AI学習（機械学習・画像生成モデルの学習データ等への利用）を禁止します。（No AI training / No unauthorized reproduction）</p>
     ${(hasGeneral && hasSwimsuit) ? `<div class="rating-tabs" id="ratingTabs" aria-label="表示区分の切り替え">
-      <button type="button" data-rating="general" class="active">全年齢向け</button>
-      <button type="button" data-rating="swimsuit">水着・セクシー衣装</button>
-      <button type="button" data-rating="all">すべて表示</button>
+      <button type="button" data-rating="general" class="active" data-i18n-en="All Ages">全年齢向け</button>
+      <button type="button" data-rating="swimsuit" data-i18n-en="Swimsuit &amp; Soft">水着・セクシー衣装</button>
+      <button type="button" data-rating="all" data-i18n-en="All">すべて表示</button>
     </div>
-    <p class="rating-note" id="ratingNote">初期表示は全年齢向け作品です。水着ややや露出のある衣装作品はタブで切り替えられます。</p>` : ''}
+    <p class="rating-note" id="ratingNote"></p>` : ''}
     <div class="tagbar" id="tagbar" aria-label="タグで絞り込み"></div>
     <div class="grid" id="grid"></div>
   </div>
@@ -388,28 +410,58 @@ ${buildFooterHtml(config, '../')}
 
 <div class="modal-bg" id="modalBg" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
   <div class="modal">
-    <button class="modal-close" id="modalClose" aria-label="閉じる">×</button>
+    <button class="modal-close" id="modalClose" aria-label="Close">×</button>
     <div class="modal-figure"><img id="modalImg" src="" alt=""></div>
     <div class="modal-info">
       <h3 id="modalTitle"></h3>
       <div class="tags" id="modalTags"></div>
       <p class="note" id="modalNote"></p>
       <div class="meta" id="modalMeta"></div>
-      <a class="btn-link" id="modalPageLink" href="#">詳細ページを開く</a>
+      <a class="btn-link" id="modalPageLink" href="#" data-i18n-en="View Detail Page">詳細ページを開く</a>
     </div>
   </div>
 </div>
 
+<script src="../assets/i18n.js"></script>
 <script>
 const WORKS = ${worksJson};
+const I18N = window.UIN_I18N;
 let activeRating = '${defaultRating}';
 let activeTag = 'すべて';
+let currentModalWork = null;
 
 const ratingTabs = document.getElementById('ratingTabs');
 const ratingNote = document.getElementById('ratingNote');
 const tagbar = document.getElementById('tagbar');
 const grid = document.getElementById('grid');
 const galleryCount = document.getElementById('galleryCount');
+
+function workTitle(w) {
+  return I18N.t(w.title, w.titleEn);
+}
+function workNote(w) {
+  return I18N.t(w.note || '制作メモは準備中です。', w.noteEn || w.note || 'Production notes coming soon.');
+}
+
+function updateRatingNote() {
+  if (!ratingNote) return;
+  if (activeRating === 'swimsuit') {
+    ratingNote.textContent = I18N.t(
+      '水着ややや露出のある衣装作品をまとめています（限定・過激なものは Patreon にて公開中）。',
+      'Swimsuit and soft-suggestive outfit works (exclusive sets are on Patreon).'
+    );
+  } else if (activeRating === 'all') {
+    ratingNote.textContent = I18N.t(
+      '全年齢向けと水着・セクシー衣装をすべて表示しています。',
+      'Showing all works across All Ages and Swimsuit & Soft.'
+    );
+  } else {
+    ratingNote.textContent = I18N.t(
+      '初期表示は全年齢向け作品です。水着ややや露出のある衣装作品はタブで切り替えられます。',
+      'Showing All Ages works by default. Switch tabs to view Swimsuit & Soft outfits.'
+    );
+  }
+}
 
 function getRatingFiltered() {
   if (activeRating === 'all') return WORKS;
@@ -423,15 +475,7 @@ if (ratingTabs) {
       activeTag = 'すべて';
       ratingTabs.querySelectorAll('button').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
-      if (ratingNote) {
-        if (activeRating === 'swimsuit') {
-          ratingNote.textContent = '水着ややや露出のある衣装作品をまとめています（限定・過激なものは Patreon にて公開中）。';
-        } else if (activeRating === 'all') {
-          ratingNote.textContent = '全年齢向けと水着・セクシー衣装をすべて表示しています。';
-        } else {
-          ratingNote.textContent = '初期表示は全年齢向け作品です。水着ややや露出のある衣装作品はタブで切り替えられます。';
-        }
-      }
+      updateRatingNote();
       renderTagbar();
       renderGrid();
     });
@@ -446,7 +490,7 @@ function renderTagbar() {
   allTags.forEach(tag => {
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.textContent = tag;
+    btn.textContent = I18N.tag(tag);
     if (tag === activeTag) btn.classList.add('active');
     btn.addEventListener('click', () => {
       activeTag = tag;
@@ -462,14 +506,14 @@ function renderGrid() {
   grid.innerHTML = '';
   const baseWorks = getRatingFiltered();
   if (baseWorks.length === 0) {
-    galleryCount.textContent = '0 作品';
-    grid.innerHTML = '<div class="empty-state">このカテゴリーの作品は準備中です。</div>';
+    galleryCount.textContent = I18N.countLabel(0);
+    grid.innerHTML = '<div class="empty-state">' + I18N.t('このカテゴリーの作品は準備中です。', 'Works in this category are coming soon.') + '</div>';
     return;
   }
   const filtered = activeTag === 'すべて'
     ? baseWorks
     : baseWorks.filter(w => (w.tags || []).includes(activeTag));
-  galleryCount.textContent = filtered.length + ' 作品';
+  galleryCount.textContent = I18N.countLabel(filtered.length);
 
   filtered.forEach(w => {
     const card = document.createElement('a');
@@ -479,13 +523,13 @@ function renderGrid() {
     if (w.rating === 'swimsuit' && activeRating === 'all') {
       const badge = document.createElement('span');
       badge.className = 'card-badge';
-      badge.textContent = '水着・衣装';
+      badge.textContent = I18N.t('水着・衣装', 'Swimsuit & Soft');
       card.appendChild(badge);
     }
 
     const img = document.createElement('img');
     img.src = '../' + (w.thumb || w.image);
-    img.alt = w.title;
+    img.alt = workTitle(w);
     img.loading = 'lazy';
     card.appendChild(img);
 
@@ -493,12 +537,12 @@ function renderGrid() {
     cap.className = 'cap';
     const titleEl = document.createElement('div');
     titleEl.className = 't';
-    titleEl.textContent = w.title;
+    titleEl.textContent = workTitle(w);
     cap.appendChild(titleEl);
     if (w.tags && w.tags.length) {
       const tagsEl = document.createElement('div');
       tagsEl.className = 'tags';
-      tagsEl.textContent = w.tags.slice(0, 3).join(' / ');
+      tagsEl.textContent = w.tags.slice(0, 3).map(t => I18N.tag(t)).join(' / ');
       cap.appendChild(tagsEl);
     }
     card.appendChild(cap);
@@ -516,30 +560,37 @@ function renderGrid() {
 const modalBg = document.getElementById('modalBg');
 const modalImg = document.getElementById('modalImg');
 function openModal(w) {
+  currentModalWork = w;
   modalImg.src = '../' + w.image;
-  modalImg.alt = w.title;
-  document.getElementById('modalTitle').textContent = w.title;
+  modalImg.alt = workTitle(w);
+  document.getElementById('modalTitle').textContent = workTitle(w);
   const modalTags = document.getElementById('modalTags');
   modalTags.innerHTML = '';
   (w.tags || []).forEach(t => {
     const s = document.createElement('span');
-    s.textContent = t;
+    s.textContent = I18N.tag(t);
     modalTags.appendChild(s);
   });
-  document.getElementById('modalNote').textContent = w.note || '制作メモは準備中です。';
+  document.getElementById('modalNote').textContent = workNote(w);
   const metaParts = [];
-  if (w.tool) metaParts.push('制作環境: ' + w.tool);
+  if (w.tool) metaParts.push(I18N.t('制作環境: ', 'Tool: ') + w.tool);
   if (w.date) metaParts.push(w.date);
   document.getElementById('modalMeta').textContent = metaParts.join(' ・ ');
   document.getElementById('modalPageLink').href = '../' + w.page;
   modalBg.classList.add('open');
 }
-document.getElementById('modalClose').addEventListener('click', () => modalBg.classList.remove('open'));
-modalBg.addEventListener('click', (e) => { if (e.target === modalBg) modalBg.classList.remove('open'); });
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') modalBg.classList.remove('open'); });
+document.getElementById('modalClose').addEventListener('click', () => { modalBg.classList.remove('open'); currentModalWork = null; });
+modalBg.addEventListener('click', (e) => { if (e.target === modalBg) { modalBg.classList.remove('open'); currentModalWork = null; } });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { modalBg.classList.remove('open'); currentModalWork = null; } });
 
-renderTagbar();
-renderGrid();
+function refreshAll() {
+  updateRatingNote();
+  renderTagbar();
+  renderGrid();
+  if (currentModalWork && modalBg.classList.contains('open')) openModal(currentModalWork);
+}
+window.addEventListener('uin:langchange', refreshAll);
+refreshAll();
 </script>
 </body>
 </html>
@@ -560,6 +611,7 @@ function syncStaticPage(fileName, config, activePage, collectionsHtml) {
   html = replaceMarker(html, 'SUPPORT_BANNER', buildSupportBanner(config));
   html = replaceMarker(html, 'CONTACT_BLOCK', buildContactBlock(config));
   html = replaceMarker(html, 'FOOTER', buildFooterHtml(config, ''));
+  html = replaceMarker(html, 'I18N_SCRIPT', '<script src="assets/i18n.js" defer></script>');
   fs.writeFileSync(filePath, html, 'utf-8');
 }
 
@@ -572,22 +624,25 @@ function renderWorkPage(w, prevWork, nextWork, config, colObj) {
   const adHead = rating === 'swimsuit' ? '' : buildAdHeadTag(config);
   const adWork = buildAdUnit(config, 'work', rating);
   const supportHtml = buildSupportBanner(config);
-  const tagsHtml = w.tags.map(t => `<span>${escapeHtml(t)}</span>`).join('');
+  const tagsHtml = w.tags.map(t => `<span data-tag-ja="${escapeHtml(t)}">${escapeHtml(t)}</span>`).join('');
   const metaRows = [];
-  if (w.character) metaRows.push(`<dt>キャラクター</dt><dd>${escapeHtml(w.character)}</dd>`);
-  metaRows.push(`<dt>区分</dt><dd>${rating === 'swimsuit' ? '水着・セクシー衣装' : '全年齢向け'}</dd>`);
-  if (w.tool) metaRows.push(`<dt>制作環境</dt><dd>${escapeHtml(w.tool)}</dd>`);
-  if (w.date) metaRows.push(`<dt>制作時期</dt><dd>${escapeHtml(w.date)}</dd>`);
-  if (w.width && w.height) metaRows.push(`<dt>画像サイズ</dt><dd>${w.width} × ${w.height} px</dd>`);
+  if (w.character) metaRows.push(`<dt data-i18n-en="Character">キャラクター</dt><dd data-char-ja="${escapeHtml(w.character)}">${escapeHtml(w.character)}</dd>`);
+  metaRows.push(`<dt data-i18n-en="Category">区分</dt><dd data-i18n-en="${rating === 'swimsuit' ? 'Swimsuit &amp; Soft' : 'All Ages'}">${rating === 'swimsuit' ? '水着・セクシー衣装' : '全年齢向け'}</dd>`);
+  if (w.tool) metaRows.push(`<dt data-i18n-en="Tool">制作環境</dt><dd>${escapeHtml(w.tool)}</dd>`);
+  if (w.date) metaRows.push(`<dt data-i18n-en="Date">制作時期</dt><dd>${escapeHtml(w.date)}</dd>`);
+  if (w.width && w.height) metaRows.push(`<dt data-i18n-en="Image Size">画像サイズ</dt><dd>${w.width} × ${w.height} px</dd>`);
 
   const pagerPrev = prevWork
-    ? `<a href="${encodeURIComponent(prevWork.slug)}.html">← ${escapeHtml(prevWork.title)}</a>`
+    ? `<a href="${encodeURIComponent(prevWork.slug)}.html" data-i18n-en="← ${escapeHtml(prevWork.titleEn || prevWork.title)}">← ${escapeHtml(prevWork.title)}</a>`
     : '<span></span>';
   const pagerNext = nextWork
-    ? `<a href="${encodeURIComponent(nextWork.slug)}.html">${escapeHtml(nextWork.title)} →</a>`
+    ? `<a href="${encodeURIComponent(nextWork.slug)}.html" data-i18n-en="${escapeHtml(nextWork.titleEn || nextWork.title)} →">${escapeHtml(nextWork.title)} →</a>`
     : '<span></span>';
 
   const desc = w.note || `${config.siteName}のオリジナルイラスト「${w.title}」。`;
+  const titleEn = w.titleEn || w.title;
+  const noteEn = w.noteEn || w.note || 'Production notes coming soon.';
+  const pageTitleEn = `${titleEn}｜${config.siteNameEn || config.siteName}`;
   return `<!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -607,21 +662,21 @@ ${canonical ? `<link rel="canonical" href="${escapeHtml(canonical)}">` : ''}
 <link rel="stylesheet" href="../assets/style.css">
 ${adHead}
 </head>
-<body>
+<body data-i18n-title-en="${escapeHtml(pageTitleEn)}">
 ${buildHeaderHtml(config, '../', 'home')}
 <main class="page">
   <div class="wrap">
-    <p class="breadcrumb">${colObj ? `<a href="../c/${escapeHtml(colObj.slug)}.html">← ${escapeHtml(colObj.name)}の一覧へ戻る</a> ／ ` : ''}<a href="../index.html">ギャラリー一覧</a></p>
+    <p class="breadcrumb">${colObj ? `<a href="../c/${escapeHtml(colObj.slug)}.html" data-i18n-en="← Back to ${escapeHtml(colObj.nameEn || colObj.name)}">← ${escapeHtml(colObj.name)}の一覧へ戻る</a> ／ ` : ''}<a href="../index.html" data-i18n-en="Gallery">ギャラリー一覧</a></p>
     <div class="work-layout">
       <div class="work-frame">
         <img src="../${escapeHtml(w.image)}" alt="${escapeHtml(w.title)}"${w.width ? ` width="${w.width}"` : ''}${w.height ? ` height="${w.height}"` : ''}>
       </div>
       <div class="work-info">
-        <h1>${escapeHtml(w.title)}</h1>
+        <h1 data-i18n-en="${escapeHtml(titleEn)}">${escapeHtml(w.title)}</h1>
         ${tagsHtml ? `<div class="work-tags">${tagsHtml}</div>` : ''}
-        <p class="work-note">${escapeHtml(w.note || '制作メモは準備中です。')}</p>
+        <p class="work-note" data-i18n-en="${escapeHtml(noteEn)}">${escapeHtml(w.note || '制作メモは準備中です。')}</p>
         ${metaRows.length ? `<div class="work-meta"><dl>${metaRows.join('')}</dl></div>` : ''}
-        <p class="work-notice">※ 無断転載・再配布・AI学習への利用を禁止します。（No AI training）</p>
+        <p class="work-notice" data-i18n-en="※ Unauthorized reproduction, redistribution, and AI training are strictly prohibited. (No AI training)">※ 無断転載・再配布・AI学習への利用を禁止します。（No AI training）</p>
       </div>
     </div>
     ${adWork}
@@ -630,6 +685,21 @@ ${buildHeaderHtml(config, '../', 'home')}
   </div>
 </main>
 ${buildFooterHtml(config, '../')}
+<script src="../assets/i18n.js"></script>
+<script>
+function syncWorkMeta() {
+  const I18N = window.UIN_I18N;
+  if (!I18N) return;
+  document.querySelectorAll('[data-tag-ja]').forEach(el => {
+    el.textContent = I18N.tag(el.dataset.tagJa);
+  });
+  document.querySelectorAll('[data-char-ja]').forEach(el => {
+    el.textContent = I18N.character(el.dataset.charJa);
+  });
+}
+window.addEventListener('uin:langchange', syncWorkMeta);
+syncWorkMeta();
+</script>
 </body>
 </html>
 `;
@@ -752,9 +822,11 @@ function main() {
     works.push({
       slug,
       title: data.title || base,
+      titleEn: data.title_en || data.titleEn || '',
       character: data.character || '',
       tags,
       note: deriveNote(data, body),
+      noteEn: data.note_en || data.noteEn || '',
       tool,
       date: dateInfo.display,
       dateIso: dateInfo.iso,

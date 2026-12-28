@@ -118,7 +118,9 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="公開用 WebP 変換＆works/ 取り込みツール")
     parser.add_argument("image", help="元画像ファイルのパス")
     parser.add_argument("--title", required=True, help="作品タイトル")
+    parser.add_argument("--title-en", default="", help="作品タイトル（英語）")
     parser.add_argument("--note", default="", help="制作メモ（1〜3文あるとAdSense/SEOに有利）")
+    parser.add_argument("--note-en", default="", help="制作メモ（英語）")
     parser.add_argument("--tags", default="", help="カンマ区切りタグ（例: オリジナル, ユズハ, 季節）")
     parser.add_argument("--character", default="", help="キャラクター名（未指定時は.mdから自動取得）")
     parser.add_argument("--tool", default="", help="使用ツール表記（例: ComfyUI）")
@@ -195,6 +197,7 @@ def main() -> None:
     md_lines = [
         "---",
         f'title: "{args.title}"',
+        f'title_en: "{args.title_en}"',
         f"slug: {slug}",
         f"character: {character}",
         f"collection: {args.collection}",
@@ -208,6 +211,7 @@ def main() -> None:
         f"height: {h}",
         f"image: {out_img.name}",
         f"thumb: {out_thumb.name}",
+        f'note_en: "{args.note_en}"',
         "published: true",
         "---",
         "",

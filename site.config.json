@@ -1,8 +1,11 @@
 {
   "siteName": "宇印のイラスト帳",
+  "siteNameEn": "Uin's Illustration Book",
   "siteUrl": "https://uin-illust-site.pages.dev",
   "authorName": "宇IN（ウイン）",
+  "authorNameEn": "Uin",
   "description": "オリジナルキャラクター「ユズハ」「アキナ」を中心に、全年齢向け作品から水着・衣装バリエーションまで制作メモとともにまとめたイラストギャラリーです。",
+  "descriptionEn": "An illustration gallery featuring original characters Yuzuha and Akina and the Yoihana Kagami series, complete with production notes.",
   "contactEmail": "",
   "contactFormUrl": "",
   "defaultRating": "general",
@@ -21,8 +24,11 @@
   "supportBanner": {
     "enabled": true,
     "title": "限定イラスト・高解像度版は Patreon で公開中",
+    "titleEn": "Exclusive Illustrations & High-Res Sets on Patreon",
     "text": "ブログに掲載していない衣装差分や限定シリーズを月額サポーター向けに公開しています。活動を応援していただける方はぜひご覧ください。",
+    "textEn": "Alternate outfits and exclusive series not posted on this site are available for monthly supporters. Thank you for your support!",
     "buttonLabel": "Patreon を見る",
+    "buttonLabelEn": "Visit Patreon",
     "url": "https://www.patreon.com/cw/weeen127"
   },
   "social": {
@@ -38,29 +44,41 @@
     {
       "slug": "yuzuha",
       "name": "ユズハ",
+      "nameEn": "Yuzuha",
       "subtitle": "オリジナルキャラクター",
+      "subtitleEn": "Original Character",
       "description": "オレンジ色のサイドポニーと緑のシュシュ、猫耳がトレードマーク。季節の日常や衣装バリエーションをまとめています。",
+      "descriptionEn": "Recognizable by her orange side ponytail, green scrunchie, and cat ears. Featuring seasonal moments and outfit variations.",
       "cover": "works/yuzuha-christmas-box.webp"
     },
     {
       "slug": "akina",
       "name": "アキナ",
+      "nameEn": "Akina",
       "subtitle": "オリジナルキャラクター",
+      "subtitleEn": "Original Character",
       "description": "水色の髪と眼鏡が印象的なオリジナルキャラクター。日常の静かな瞬間やクラシカルな装いを中心に収録しています。",
+      "descriptionEn": "An original character with pale blue hair and glasses. Focusing on quiet everyday scenes and classic outfits.",
       "cover": "works/akina-winter-maid.webp"
     },
     {
       "slug": "yoihana",
       "name": "宵花鏡",
+      "nameEn": "Yoihana Kagami",
       "subtitle": "オリジナル世界観シリーズ",
+      "subtitleEn": "Original World Series",
       "description": "月が出る夜だけ開く境界の花街「宵花町」と、金縁の窓「花鏡」に生きる住人たちを描く和風ファンタジーシリーズです。",
+      "descriptionEn": "A Japanese fantasy series set in Yoihanamachi, a twilight district that opens under the moon, and the golden-framed mirrors called Hanakagami.",
       "cover": "works/yoihana-suzune.webp"
     },
     {
       "slug": "other",
       "name": "その他",
+      "nameEn": "Other",
       "subtitle": "単発・その他の作品",
+      "subtitleEn": "Standalone Works",
       "description": "ユズハ・アキナ・宵花鏡以外のオリジナルイラストや単発作品をまとめています。",
+      "descriptionEn": "Standalone original illustrations outside the Yuzuha, Akina, and Yoihana Kagami collections.",
       "cover": ""
     }
   ],

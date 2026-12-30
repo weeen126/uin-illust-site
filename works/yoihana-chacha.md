@@ -7,7 +7,7 @@ collection: yoihana
 tags: オリジナル, 宵花鏡, 茶々, 狸耳, 和風, メイド, 紅葉
 tool: "ComfyUI"
 date: 2026-12-28
-rating: swimsuit
+rating: general
 span: 
 featured: false
 width: 800

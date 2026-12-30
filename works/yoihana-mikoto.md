@@ -7,7 +7,7 @@ collection: yoihana
 tags: オリジナル, 宵花鏡, 巳琴, 白蛇, 牡丹, 和風, 着物
 tool: "ComfyUI"
 date: 2026-12-30
-rating: swimsuit
+rating: general
 span: 
 featured: false
 width: 800

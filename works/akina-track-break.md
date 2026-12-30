@@ -6,7 +6,7 @@ character: アキナ
 tags: オリジナル, アキナ, 日常, 体操服
 tool: "ComfyUI"
 date: 2026-11-21
-rating: swimsuit
+rating: general
 span: 
 featured: false
 width: 1067

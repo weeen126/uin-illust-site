@@ -7,7 +7,7 @@ collection: akina
 tags: オリジナル, アキナ, 眼鏡, ネモフィラ, 三日月, 衣装
 tool: "ComfyUI"
 date: 2026-12-29
-rating: swimsuit
+rating: general
 span: 
 featured: false
 width: 800

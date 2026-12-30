@@ -7,7 +7,7 @@ collection: yuzuha
 tags: オリジナル, ユズハ, 猫耳, 椿, 満月, 衣装
 tool: "ComfyUI"
 date: 2026-12-28
-rating: swimsuit
+rating: general
 span: 
 featured: false
 width: 800

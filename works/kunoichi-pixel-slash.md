@@ -7,7 +7,7 @@ collection: other
 tags: オリジナル, くノ一, 忍者, ドット絵, 黒髪, 日本刀
 tool: "ComfyUI"
 date: 2026-12-30
-rating: swimsuit
+rating: general
 span: 
 featured: false
 width: 800

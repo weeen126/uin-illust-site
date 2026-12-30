@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/style.css?v=6d374823">
 
 </head>
 <body data-i18n-title-en="Catgirl Yuzuha&#39;s Wink with Camellias and a Full Moon｜Uin&#39;s Illustration Book">
@@ -25,7 +25,7 @@
     <div class="work-layout">
       <div class="work-frame">
         <img id="workImg" src="../works/yuzuha-camellia-moon.webp" alt="椿と満月、猫耳ユズハのウインク" width="800" height="1600">
-        <video id="workVideo" controls muted playsinline preload="metadata" hidden></video>
+        <video id="workVideo" controls muted playsinline preload="metadata" hidden style="display:none;width:100%;height:auto;max-width:100%;background:#000;"></video>
         
       </div>
       <div class="work-info">
@@ -61,8 +61,9 @@ function applyWorkMediaMode(mode, shouldPlay) {
       workVideoEl.setAttribute('src', targetSrc);
     }
     workVideoEl.poster = '../' + v.image;
-    if (workImgEl) workImgEl.hidden = true;
+    if (workImgEl) { workImgEl.hidden = true; workImgEl.style.display = 'none'; }
     workVideoEl.hidden = false;
+    workVideoEl.style.display = 'block';
     if (shouldPlay) {
       workVideoEl.currentTime = 0;
       const p = workVideoEl.play();
@@ -79,8 +80,9 @@ function applyWorkMediaMode(mode, shouldPlay) {
       workVideoEl.pause();
       workVideoEl.currentTime = 0;
       workVideoEl.hidden = true;
+      workVideoEl.style.display = 'none';
     }
-    if (workImgEl) workImgEl.hidden = false;
+    if (workImgEl) { workImgEl.hidden = false; workImgEl.style.display = 'block'; }
     if (workMediaToggleEl) {
       if (hasVideo) {
         workMediaToggleEl.hidden = false;

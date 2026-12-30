@@ -13,6 +13,7 @@
  *   - ads.txt               (adsenseClient 設定時のみ自動生成)
  *   - 各HTMLの広告タグ・フッター・サイト情報マーカーの同期
  */
+const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 
@@ -330,7 +331,20 @@ function genCountLabel(gen) {
   return `${gen} All Ages`;
 }
 
-function renderCollectionPage(col, allCollections, colWorks, config) {
+function getCssVersion() {
+  const cssPath = path.join(ROOT, 'assets', 'style.css');
+  if (!fs.existsSync(cssPath)) return '';
+  return crypto.createHash('sha1').update(fs.readFileSync(cssPath)).digest('hex').slice(0, 8);
+}
+
+function versionCssLinks(html, prefix, cssVersion) {
+  if (!cssVersion) return html;
+  const escapedPrefix = prefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const re = new RegExp(`(href="${escapedPrefix}assets/style\\.css)(?:\\?v=[^"]*)?(")`, 'g');
+  return html.replace(re, `$1?v=${cssVersion}$2`);
+}
+
+function renderCollectionPage(col, allCollections, colWorks, config, cssVersion) {
   const siteUrl = (config.siteUrl || '').replace(/\/+$/, '');
   const canonical = siteUrl ? `${siteUrl}/c/${col.slug}.html` : '';
   const coverWork = colWorks.find(w => w.rating !== 'swimsuit') || colWorks[0];
@@ -373,7 +387,7 @@ ${ogImage ? `<meta property="og:image" content="${escapeHtml(ogImage)}">` : ''}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/style.css${cssVersion ? `?v=${cssVersion}` : ''}">
 ${adHead}
 </head>
 <body data-i18n-title-en="${escapeHtml(pageTitleEn)}">
@@ -411,7 +425,7 @@ ${buildFooterHtml(config, '../')}
 <div class="modal-bg" id="modalBg" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
   <div class="modal">
     <button class="modal-close" id="modalClose" aria-label="Close">×</button>
-    <div class="modal-figure"><img id="modalImg" src="" alt=""><video id="modalVideo" controls muted playsinline preload="metadata" hidden></video></div>
+    <div class="modal-figure"><img id="modalImg" src="" alt="" style="max-width:100%;max-height:88vh;width:auto;height:auto;object-fit:contain;"><video id="modalVideo" controls muted playsinline preload="metadata" hidden style="display:none;max-width:100%;max-height:88vh;width:auto;height:auto;object-fit:contain;background:#000;"></video></div>
     <div class="modal-info">
       <h3 id="modalTitle"></h3>
       <div class="variant-tabs" id="modalVariants" aria-label="表示の切り替え" hidden></div>
@@ -576,6 +590,7 @@ function stopModalVideo() {
   modalVideo.pause();
   modalVideo.currentTime = 0;
   modalVideo.hidden = true;
+  modalVideo.style.display = 'none';
 }
 function applyModalMediaMode(mode, shouldPlay) {
   const w = currentModalWork;
@@ -591,7 +606,9 @@ function applyModalMediaMode(mode, shouldPlay) {
     }
     modalVideo.poster = '../' + active.image;
     modalImg.hidden = true;
+    modalImg.style.display = 'none';
     modalVideo.hidden = false;
+    modalVideo.style.display = 'block';
     if (shouldPlay) {
       modalVideo.currentTime = 0;
       const p = modalVideo.play();
@@ -610,6 +627,7 @@ function applyModalMediaMode(mode, shouldPlay) {
   } else {
     stopModalVideo();
     modalImg.hidden = false;
+    modalImg.style.display = 'block';
     if (toggleBtn) {
       if (hasVideo) {
         toggleBtn.hidden = false;
@@ -733,10 +751,11 @@ function buildLatestHtml(featured) {
   return `<div class="t" id="latestTitle" data-i18n-en="${escapeHtml(titleEn)}">${escapeHtml(title)}</div>`;
 }
 
-function syncStaticPage(fileName, config, activePage, collectionsHtml, featuredWork) {
+function syncStaticPage(fileName, config, activePage, collectionsHtml, featuredWork, cssVersion) {
   const filePath = path.join(ROOT, fileName);
   if (!fs.existsSync(filePath)) return;
   let html = fs.readFileSync(filePath, 'utf-8');
+  html = versionCssLinks(html, '', cssVersion);
   html = replaceMarker(html, 'HEAD_ADS', buildAdHeadTag(config));
   html = replaceMarker(html, 'HEADER', buildHeaderHtml(config, '', activePage));
   html = replaceMarker(html, 'AD_TOP', buildAdUnit(config, 'top', 'general'));
@@ -755,7 +774,7 @@ function syncStaticPage(fileName, config, activePage, collectionsHtml, featuredW
   fs.writeFileSync(filePath, html, 'utf-8');
 }
 
-function renderWorkPage(w, prevWork, nextWork, config, colObj) {
+function renderWorkPage(w, prevWork, nextWork, config, colObj, cssVersion) {
   const siteUrl = (config.siteUrl || '').replace(/\/+$/, '');
   const canonical = siteUrl ? `${siteUrl}/p/${w.slug}.html` : '';
   const ogImage = siteUrl ? `${siteUrl}/${w.image}` : `../${w.image}`;
@@ -804,7 +823,7 @@ ${canonical ? `<link rel="canonical" href="${escapeHtml(canonical)}">` : ''}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/style.css${cssVersion ? `?v=${cssVersion}` : ''}">
 ${adHead}
 </head>
 <body data-i18n-title-en="${escapeHtml(pageTitleEn)}">
@@ -815,7 +834,7 @@ ${buildHeaderHtml(config, '../', 'home')}
     <div class="work-layout">
       <div class="work-frame">
         <img id="workImg" src="../${escapeHtml(w.image)}" alt="${escapeHtml(w.title)}"${w.width ? ` width="${w.width}"` : ''}${w.height ? ` height="${w.height}"` : ''}>
-        <video id="workVideo" controls muted playsinline preload="metadata" hidden></video>
+        <video id="workVideo" controls muted playsinline preload="metadata" hidden style="display:none;width:100%;height:auto;max-width:100%;background:#000;"></video>
         ${variantTabsHtml}
       </div>
       <div class="work-info">
@@ -851,8 +870,9 @@ function applyWorkMediaMode(mode, shouldPlay) {
       workVideoEl.setAttribute('src', targetSrc);
     }
     workVideoEl.poster = '../' + v.image;
-    if (workImgEl) workImgEl.hidden = true;
+    if (workImgEl) { workImgEl.hidden = true; workImgEl.style.display = 'none'; }
     workVideoEl.hidden = false;
+    workVideoEl.style.display = 'block';
     if (shouldPlay) {
       workVideoEl.currentTime = 0;
       const p = workVideoEl.play();
@@ -869,8 +889,9 @@ function applyWorkMediaMode(mode, shouldPlay) {
       workVideoEl.pause();
       workVideoEl.currentTime = 0;
       workVideoEl.hidden = true;
+      workVideoEl.style.display = 'none';
     }
-    if (workImgEl) workImgEl.hidden = false;
+    if (workImgEl) { workImgEl.hidden = false; workImgEl.style.display = 'block'; }
     if (workMediaToggleEl) {
       if (hasVideo) {
         workMediaToggleEl.hidden = false;
@@ -1148,11 +1169,12 @@ function main() {
   fs.writeFileSync(path.join(DATA_DIR, 'works.json'), JSON.stringify(works, null, 2), 'utf-8');
 
   // コレクションページ生成
+  const cssVersion = getCssVersion();
   collections.forEach(col => {
     const colWorks = works.filter(w => w.collection === col.slug);
     fs.writeFileSync(
       path.join(COLLECTIONS_DIR, `${col.slug}.html`),
-      renderCollectionPage(col, collections, colWorks, config),
+      renderCollectionPage(col, collections, colWorks, config, cssVersion),
       'utf-8'
     );
   });
@@ -1164,7 +1186,7 @@ function main() {
     const colObj = collections.find(c => c.slug === w.collection) || null;
     fs.writeFileSync(
       path.join(PAGES_DIR, `${w.slug}.html`),
-      renderWorkPage(w, prevWork, nextWork, config, colObj),
+      renderWorkPage(w, prevWork, nextWork, config, colObj, cssVersion),
       'utf-8'
     );
   });
@@ -1179,7 +1201,8 @@ function main() {
       config,
       key,
       f === 'index.html' ? collectionsHtml : undefined,
-      f === 'index.html' ? featuredWork : undefined
+      f === 'index.html' ? featuredWork : undefined,
+      cssVersion
     );
   });
 

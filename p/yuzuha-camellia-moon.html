@@ -24,12 +24,13 @@
     <p class="breadcrumb"><a href="../c/yuzuha.html" data-i18n-en="← Back to Yuzuha">← ユズハの一覧へ戻る</a> ／ <a href="../index.html" data-i18n-en="Gallery">ギャラリー一覧</a></p>
     <div class="work-layout">
       <div class="work-frame">
-        <img src="../works/yuzuha-camellia-moon.webp" alt="椿と満月、猫耳ユズハのウインク" width="800" height="1600">
+        <img id="workImg" src="../works/yuzuha-camellia-moon.webp" alt="椿と満月、猫耳ユズハのウインク" width="800" height="1600">
+        
       </div>
       <div class="work-info">
-        <h1 data-i18n-en="Catgirl Yuzuha&#39;s Wink with Camellias and a Full Moon">椿と満月、猫耳ユズハのウインク</h1>
+        <h1 id="workTitle" data-i18n-en="Catgirl Yuzuha&#39;s Wink with Camellias and a Full Moon">椿と満月、猫耳ユズハのウインク</h1>
         <div class="work-tags"><span data-tag-ja="オリジナル">オリジナル</span><span data-tag-ja="ユズハ">ユズハ</span><span data-tag-ja="猫耳">猫耳</span><span data-tag-ja="椿">椿</span><span data-tag-ja="満月">満月</span><span data-tag-ja="衣装">衣装</span></div>
-        <p class="work-note" data-i18n-en="Yuzuha resting her chin on her hands and giving a playful wink, framed by red camellias, a full moon, and ornate gold borders.">頬杖をついて、ぱちっとウインクするうちの子・ユズハです。赤い椿と満月、ゴールドの飾り枠で華やかに仕上げました。</p>
+        <p id="workNote" class="work-note" data-i18n-en="Yuzuha resting her chin on her hands and giving a playful wink, framed by red camellias, a full moon, and ornate gold borders.">頬杖をついて、ぱちっとウインクするうちの子・ユズハです。赤い椿と満月、ゴールドの飾り枠で華やかに仕上げました。</p>
         <div class="work-meta"><dl><dt data-i18n-en="Character">キャラクター</dt><dd data-char-ja="ユズハ">ユズハ</dd><dt data-i18n-en="Category">区分</dt><dd data-i18n-en="All Ages">全年齢向け</dd><dt data-i18n-en="Tool">制作環境</dt><dd>ComfyUI</dd><dt data-i18n-en="Date">制作時期</dt><dd>2026.12.28</dd><dt data-i18n-en="Image Size">画像サイズ</dt><dd>800 × 1600 px</dd></dl></div>
         <p class="work-notice" data-i18n-en="※ Unauthorized reproduction, redistribution, and AI training are strictly prohibited. (No AI training)">※ 無断転載・再配布・AI学習への利用を禁止します。（No AI training）</p>
       </div>
@@ -42,6 +43,43 @@
 <footer><div class="wrap"><div data-i18n-en="© 2026 Uin&#39;s Illustration Book / Uin">© 2026 宇印のイラスト帳 / 宇IN（ウイン）</div><nav><a href="https://x.com/S0dRiypxTRl2Kxe" target="_blank" rel="noopener">X</a><a href="https://www.pixiv.net/users/779134" target="_blank" rel="noopener">pixiv</a><a href="https://bsky.app/profile/weeen127.bsky.social" target="_blank" rel="noopener">Bluesky</a><a href="../about.html" data-i18n-en="About">このサイトについて</a><a href="../privacy.html" data-i18n-en="Privacy Policy">プライバシーポリシー</a><a href="../contact.html" data-i18n-en="Contact">お問い合わせ</a></nav></div></footer>
 <script src="../assets/i18n.js"></script>
 <script>
+const VARIANTS = null;
+let activeVariantIdx = 0;
+function applyWorkVariant() {
+  if (!VARIANTS || !VARIANTS.length) return;
+  const I18N = window.UIN_I18N;
+  const v = VARIANTS[activeVariantIdx] || VARIANTS[0];
+  const imgEl = document.getElementById('workImg');
+  const titleEl = document.getElementById('workTitle');
+  const noteEl = document.getElementById('workNote');
+  const titleText = I18N ? I18N.t(v.title, v.titleEn || v.title) : v.title;
+  const noteText = I18N ? I18N.t(v.note, v.noteEn || v.note) : v.note;
+  if (imgEl) {
+    imgEl.src = '../' + v.image;
+    imgEl.alt = titleText;
+  }
+  if (titleEl) {
+    titleEl.dataset.i18nJa = v.title;
+    titleEl.dataset.i18nEn = v.titleEn || v.title;
+    titleEl.textContent = titleText;
+  }
+  if (noteEl) {
+    noteEl.dataset.i18nJa = v.note;
+    noteEl.dataset.i18nEn = v.noteEn || v.note;
+    noteEl.textContent = noteText;
+  }
+  document.querySelectorAll('#variantTabs button').forEach((btn, i) => {
+    btn.classList.toggle('active', i === activeVariantIdx);
+  });
+}
+if (VARIANTS && VARIANTS.length > 1) {
+  document.querySelectorAll('#variantTabs button').forEach((btn, i) => {
+    btn.addEventListener('click', () => {
+      activeVariantIdx = i;
+      applyWorkVariant();
+    });
+  });
+}
 function syncWorkMeta() {
   const I18N = window.UIN_I18N;
   if (!I18N) return;
@@ -51,6 +89,7 @@ function syncWorkMeta() {
   document.querySelectorAll('[data-char-ja]').forEach(el => {
     el.textContent = I18N.character(el.dataset.charJa);
   });
+  applyWorkVariant();
 }
 window.addEventListener('uin:langchange', syncWorkMeta);
 syncWorkMeta();

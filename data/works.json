@@ -28,35 +28,6 @@
     "id": 1
   },
   {
-    "slug": "kunoichi-pixel-slash",
-    "title": "【ドット絵】マゼンタ背景のくノ一・一閃",
-    "titleEn": "Pixel Art Kunoichi: One Slash",
-    "character": "くノ一",
-    "tags": [
-      "オリジナル",
-      "くノ一",
-      "忍者",
-      "ドット絵",
-      "黒髪",
-      "日本刀"
-    ],
-    "note": "「マゼンタ背景の黒髪くノ一」をドット絵に落とし込んだ一枚です。元のシルエットや鮮やかな配色を保ちつつ、レトロゲーム風のドット表現に仕上げました。",
-    "noteEn": "A pixel art adaptation of the black-haired kunoichi against a magenta frame, preserving the bold silhouette and vivid palette in a retro sprite style.",
-    "tool": "ComfyUI",
-    "date": "2026.12.30",
-    "dateIso": "2026-12-30",
-    "rating": "general",
-    "collection": "other",
-    "span": "",
-    "image": "works/kunoichi-pixel-slash.webp",
-    "thumb": "works/kunoichi-pixel-slash-thumb.webp",
-    "width": 800,
-    "height": 1600,
-    "featured": false,
-    "page": "p/kunoichi-pixel-slash.html",
-    "id": 2
-  },
-  {
     "slug": "yoihana-mikoto",
     "title": "白牡丹の占い主・巳琴（宵花鏡）",
     "titleEn": "Mikoto, the White Snake & Peony Fortune Teller (Yoihana Kagami)",
@@ -84,7 +55,7 @@
     "height": 1600,
     "featured": false,
     "page": "p/yoihana-mikoto.html",
-    "id": 3
+    "id": 2
   },
   {
     "slug": "akina-nemophila-moon",
@@ -113,7 +84,7 @@
     "height": 1600,
     "featured": false,
     "page": "p/akina-nemophila-moon.html",
-    "id": 4
+    "id": 3
   },
   {
     "slug": "kunoichi-magenta-frame",
@@ -142,7 +113,31 @@
     "height": 1600,
     "featured": false,
     "page": "p/kunoichi-magenta-frame.html",
-    "id": 5
+    "variants": [
+      {
+        "label": "通常版",
+        "labelEn": "Original",
+        "image": "works/kunoichi-magenta-frame.webp",
+        "thumb": "works/kunoichi-magenta-frame-thumb.webp",
+        "title": "マゼンタ背景の黒髪くノ一",
+        "titleEn": "Black-Haired Kunoichi Against a Magenta Frame",
+        "note": "鮮やかなマゼンタ背景の前に立つ、黒髪ロングのくノ一です。口元を覆う大きな黒マフラーとクールな視線、刀を後ろ手に構えたシルエットを意識しました。",
+        "noteEn": "A black-haired kunoichi standing before a vivid magenta frame, holding a katana behind her back with a cool gaze above a bulky black scarf."
+      },
+      {
+        "label": "ドット絵版",
+        "labelEn": "Pixel Art",
+        "badge": "ドット絵あり",
+        "badgeEn": "Pixel Art",
+        "image": "works/kunoichi-pixel-slash.webp",
+        "thumb": "works/kunoichi-pixel-slash-thumb.webp",
+        "title": "【ドット絵】マゼンタ背景のくノ一・一閃",
+        "titleEn": "Pixel Art Kunoichi: One Slash",
+        "note": "「マゼンタ背景の黒髪くノ一」をドット絵に落とし込んだ一枚です。元のシルエットや鮮やかな配色を保ちつつ、レトロゲーム風のドット表現に仕上げました。",
+        "noteEn": "A pixel art adaptation of the black-haired kunoichi against a magenta frame, preserving the bold silhouette and vivid palette in a retro sprite style."
+      }
+    ],
+    "id": 4
   },
   {
     "slug": "yoihana-chacha",
@@ -172,7 +167,7 @@
     "height": 1600,
     "featured": false,
     "page": "p/yoihana-chacha.html",
-    "id": 6
+    "id": 5
   },
   {
     "slug": "yuzuha-camellia-moon",
@@ -201,7 +196,7 @@
     "height": 1600,
     "featured": false,
     "page": "p/yuzuha-camellia-moon.html",
-    "id": 7
+    "id": 6
   },
   {
     "slug": "yoihana-suzune",
@@ -229,7 +224,7 @@
     "height": 1600,
     "featured": false,
     "page": "p/yoihana-suzune.html",
-    "id": 8
+    "id": 7
   },
   {
     "slug": "yuzuha-christmas-box",
@@ -257,7 +252,7 @@
     "height": 1600,
     "featured": false,
     "page": "p/yuzuha-christmas-box.html",
-    "id": 9
+    "id": 8
   },
   {
     "slug": "akina-winter-maid",
@@ -285,7 +280,7 @@
     "height": 1600,
     "featured": false,
     "page": "p/akina-winter-maid.html",
-    "id": 10
+    "id": 9
   },
   {
     "slug": "yuzuha-sailor-crouch",
@@ -312,7 +307,7 @@
     "height": 1600,
     "featured": false,
     "page": "p/yuzuha-sailor-crouch.html",
-    "id": 11
+    "id": 10
   },
   {
     "slug": "akina-train-reading",
@@ -339,7 +334,7 @@
     "height": 1600,
     "featured": false,
     "page": "p/akina-train-reading.html",
-    "id": 12
+    "id": 11
   },
   {
     "slug": "akina-sakura-miko",
@@ -366,7 +361,7 @@
     "height": 1600,
     "featured": false,
     "page": "p/akina-sakura-miko.html",
-    "id": 13
+    "id": 12
   },
   {
     "slug": "akina-track-break",
@@ -393,6 +388,6 @@
     "height": 1600,
     "featured": false,
     "page": "p/akina-track-break.html",
-    "id": 14
+    "id": 13
   }
 ]

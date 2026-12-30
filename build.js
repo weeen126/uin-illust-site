@@ -414,6 +414,7 @@ ${buildFooterHtml(config, '../')}
     <div class="modal-figure"><img id="modalImg" src="" alt=""></div>
     <div class="modal-info">
       <h3 id="modalTitle"></h3>
+      <div class="variant-tabs" id="modalVariants" aria-label="表示の切り替え" hidden></div>
       <div class="tags" id="modalTags"></div>
       <p class="note" id="modalNote"></p>
       <div class="meta" id="modalMeta"></div>
@@ -429,6 +430,7 @@ const I18N = window.UIN_I18N;
 let activeRating = '${defaultRating}';
 let activeTag = 'すべて';
 let currentModalWork = null;
+let currentModalVariantIdx = 0;
 
 const ratingTabs = document.getElementById('ratingTabs');
 const ratingNote = document.getElementById('ratingNote');
@@ -527,6 +529,14 @@ function renderGrid() {
       card.appendChild(badge);
     }
 
+    if (w.variants && w.variants.length > 1) {
+      const vAlt = w.variants[1];
+      const vBadge = document.createElement('span');
+      vBadge.className = 'card-badge is-variant';
+      vBadge.textContent = I18N.t(vAlt.badge || vAlt.label, vAlt.badgeEn || vAlt.labelEn || vAlt.label);
+      card.appendChild(vBadge);
+    }
+
     const img = document.createElement('img');
     img.src = '../' + (w.thumb || w.image);
     img.alt = workTitle(w);
@@ -559,11 +569,40 @@ function renderGrid() {
 
 const modalBg = document.getElementById('modalBg');
 const modalImg = document.getElementById('modalImg');
-function openModal(w) {
+const modalVariants = document.getElementById('modalVariants');
+function renderModalVariant() {
+  const w = currentModalWork;
+  if (!w) return;
+  const list = (w.variants && w.variants.length > 1) ? w.variants : null;
+  const active = list ? (list[currentModalVariantIdx] || list[0]) : null;
+  const displayTitle = active ? I18N.t(active.title || w.title, active.titleEn || w.titleEn || w.title) : workTitle(w);
+  const displayNote = active ? I18N.t(active.note || w.note || '制作メモは準備中です。', active.noteEn || w.noteEn || w.note || 'Production notes coming soon.') : workNote(w);
+  modalImg.src = '../' + (active ? active.image : w.image);
+  modalImg.alt = displayTitle;
+  document.getElementById('modalTitle').textContent = displayTitle;
+  document.getElementById('modalNote').textContent = displayNote;
+  modalVariants.innerHTML = '';
+  if (list) {
+    modalVariants.hidden = false;
+    list.forEach((v, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = I18N.t(v.label, v.labelEn || v.label);
+      if (idx === currentModalVariantIdx) btn.classList.add('active');
+      btn.addEventListener('click', () => {
+        currentModalVariantIdx = idx;
+        renderModalVariant();
+      });
+      modalVariants.appendChild(btn);
+    });
+  } else {
+    modalVariants.hidden = true;
+  }
+}
+function openModal(w, keepVariant) {
+  if (!keepVariant || currentModalWork !== w) currentModalVariantIdx = 0;
   currentModalWork = w;
-  modalImg.src = '../' + w.image;
-  modalImg.alt = workTitle(w);
-  document.getElementById('modalTitle').textContent = workTitle(w);
+  renderModalVariant();
   const modalTags = document.getElementById('modalTags');
   modalTags.innerHTML = '';
   (w.tags || []).forEach(t => {
@@ -571,7 +610,6 @@ function openModal(w) {
     s.textContent = I18N.tag(t);
     modalTags.appendChild(s);
   });
-  document.getElementById('modalNote').textContent = workNote(w);
   const metaParts = [];
   if (w.tool) metaParts.push(I18N.t('制作環境: ', 'Tool: ') + w.tool);
   if (w.date) metaParts.push(w.date);
@@ -587,7 +625,7 @@ function refreshAll() {
   updateRatingNote();
   renderTagbar();
   renderGrid();
-  if (currentModalWork && modalBg.classList.contains('open')) openModal(currentModalWork);
+  if (currentModalWork && modalBg.classList.contains('open')) openModal(currentModalWork, true);
 }
 window.addEventListener('uin:langchange', refreshAll);
 refreshAll();
@@ -663,6 +701,11 @@ function renderWorkPage(w, prevWork, nextWork, config, colObj) {
   const titleEn = w.titleEn || w.title;
   const noteEn = w.noteEn || w.note || 'Production notes coming soon.';
   const pageTitleEn = `${titleEn}｜${config.siteNameEn || config.siteName}`;
+  const hasVariants = Array.isArray(w.variants) && w.variants.length > 1;
+  const variantTabsHtml = hasVariants
+    ? `<div class="variant-tabs" id="variantTabs" aria-label="表示の切り替え">${w.variants.map((v, i) => `<button type="button" data-variant-idx="${i}"${i === 0 ? ' class="active"' : ''} data-i18n-en="${escapeHtml(v.labelEn || v.label)}">${escapeHtml(v.label)}</button>`).join('')}</div>`
+    : '';
+  const variantsJson = hasVariants ? JSON.stringify(w.variants).replace(/</g, '\\u003c') : 'null';
   return `<!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -689,12 +732,13 @@ ${buildHeaderHtml(config, '../', 'home')}
     <p class="breadcrumb">${colObj ? `<a href="../c/${escapeHtml(colObj.slug)}.html" data-i18n-en="← Back to ${escapeHtml(colObj.nameEn || colObj.name)}">← ${escapeHtml(colObj.name)}の一覧へ戻る</a> ／ ` : ''}<a href="../index.html" data-i18n-en="Gallery">ギャラリー一覧</a></p>
     <div class="work-layout">
       <div class="work-frame">
-        <img src="../${escapeHtml(w.image)}" alt="${escapeHtml(w.title)}"${w.width ? ` width="${w.width}"` : ''}${w.height ? ` height="${w.height}"` : ''}>
+        <img id="workImg" src="../${escapeHtml(w.image)}" alt="${escapeHtml(w.title)}"${w.width ? ` width="${w.width}"` : ''}${w.height ? ` height="${w.height}"` : ''}>
+        ${variantTabsHtml}
       </div>
       <div class="work-info">
-        <h1 data-i18n-en="${escapeHtml(titleEn)}">${escapeHtml(w.title)}</h1>
+        <h1 id="workTitle" data-i18n-en="${escapeHtml(titleEn)}">${escapeHtml(w.title)}</h1>
         ${tagsHtml ? `<div class="work-tags">${tagsHtml}</div>` : ''}
-        <p class="work-note" data-i18n-en="${escapeHtml(noteEn)}">${escapeHtml(w.note || '制作メモは準備中です。')}</p>
+        <p id="workNote" class="work-note" data-i18n-en="${escapeHtml(noteEn)}">${escapeHtml(w.note || '制作メモは準備中です。')}</p>
         ${metaRows.length ? `<div class="work-meta"><dl>${metaRows.join('')}</dl></div>` : ''}
         <p class="work-notice" data-i18n-en="※ Unauthorized reproduction, redistribution, and AI training are strictly prohibited. (No AI training)">※ 無断転載・再配布・AI学習への利用を禁止します。（No AI training）</p>
       </div>
@@ -707,6 +751,43 @@ ${buildHeaderHtml(config, '../', 'home')}
 ${buildFooterHtml(config, '../')}
 <script src="../assets/i18n.js"></script>
 <script>
+const VARIANTS = ${variantsJson};
+let activeVariantIdx = 0;
+function applyWorkVariant() {
+  if (!VARIANTS || !VARIANTS.length) return;
+  const I18N = window.UIN_I18N;
+  const v = VARIANTS[activeVariantIdx] || VARIANTS[0];
+  const imgEl = document.getElementById('workImg');
+  const titleEl = document.getElementById('workTitle');
+  const noteEl = document.getElementById('workNote');
+  const titleText = I18N ? I18N.t(v.title, v.titleEn || v.title) : v.title;
+  const noteText = I18N ? I18N.t(v.note, v.noteEn || v.note) : v.note;
+  if (imgEl) {
+    imgEl.src = '../' + v.image;
+    imgEl.alt = titleText;
+  }
+  if (titleEl) {
+    titleEl.dataset.i18nJa = v.title;
+    titleEl.dataset.i18nEn = v.titleEn || v.title;
+    titleEl.textContent = titleText;
+  }
+  if (noteEl) {
+    noteEl.dataset.i18nJa = v.note;
+    noteEl.dataset.i18nEn = v.noteEn || v.note;
+    noteEl.textContent = noteText;
+  }
+  document.querySelectorAll('#variantTabs button').forEach((btn, i) => {
+    btn.classList.toggle('active', i === activeVariantIdx);
+  });
+}
+if (VARIANTS && VARIANTS.length > 1) {
+  document.querySelectorAll('#variantTabs button').forEach((btn, i) => {
+    btn.addEventListener('click', () => {
+      activeVariantIdx = i;
+      applyWorkVariant();
+    });
+  });
+}
 function syncWorkMeta() {
   const I18N = window.UIN_I18N;
   if (!I18N) return;
@@ -716,6 +797,7 @@ function syncWorkMeta() {
   document.querySelectorAll('[data-char-ja]').forEach(el => {
     el.textContent = I18N.character(el.dataset.charJa);
   });
+  applyWorkVariant();
 }
 window.addEventListener('uin:langchange', syncWorkMeta);
 syncWorkMeta();
@@ -839,14 +921,50 @@ function main() {
       data.tool ||
       (tags.some(t => t.toLowerCase() === 'comfyui') ? 'ComfyUI' : '');
 
+    const note = deriveNote(data, body);
+    const title = data.title || base;
+    const titleEn = data.title_en || data.titleEn || '';
+    const noteEn = data.note_en || data.noteEn || '';
+    const variants = [];
+    if (data.variant_image) {
+      const vImg = findMatchingImage(files, '', data.variant_image);
+      if (vImg) {
+        const vThumb = data.variant_thumb && files.includes(path.basename(data.variant_thumb))
+          ? path.basename(data.variant_thumb)
+          : vImg;
+        variants.push({
+          label: data.variant_default_label || '通常版',
+          labelEn: data.variant_default_label_en || 'Original',
+          image: `works/${imageFile}`,
+          thumb: `works/${thumbFile}`,
+          title,
+          titleEn,
+          note,
+          noteEn
+        });
+        variants.push({
+          label: data.variant_label || '別バージョン',
+          labelEn: data.variant_label_en || 'Variant',
+          badge: data.variant_badge || data.variant_label || '差分あり',
+          badgeEn: data.variant_badge_en || data.variant_label_en || 'Variant',
+          image: `works/${vImg}`,
+          thumb: `works/${vThumb}`,
+          title: data.variant_title || title,
+          titleEn: data.variant_title_en || titleEn,
+          note: data.variant_note || note,
+          noteEn: data.variant_note_en || noteEn
+        });
+      }
+    }
+
     works.push({
       slug,
-      title: data.title || base,
-      titleEn: data.title_en || data.titleEn || '',
+      title,
+      titleEn,
       character: data.character || '',
       tags,
-      note: deriveNote(data, body),
-      noteEn: data.note_en || data.noteEn || '',
+      note,
+      noteEn,
       tool,
       date: dateInfo.display,
       dateIso: dateInfo.iso,
@@ -859,7 +977,8 @@ function main() {
       width: Number(data.width) || 0,
       height: Number(data.height) || 0,
       featured: String(data.featured).toLowerCase() === 'true',
-      page: `p/${slug}.html`
+      page: `p/${slug}.html`,
+      ...(variants.length > 1 ? { variants } : {})
     });
   });
 

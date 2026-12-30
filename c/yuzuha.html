@@ -55,6 +55,7 @@
     <div class="modal-figure"><img id="modalImg" src="" alt=""></div>
     <div class="modal-info">
       <h3 id="modalTitle"></h3>
+      <div class="variant-tabs" id="modalVariants" aria-label="表示の切り替え" hidden></div>
       <div class="tags" id="modalTags"></div>
       <p class="note" id="modalNote"></p>
       <div class="meta" id="modalMeta"></div>
@@ -65,11 +66,12 @@
 
 <script src="../assets/i18n.js"></script>
 <script>
-const WORKS = [{"slug":"yuzuha-camellia-moon","title":"椿と満月、猫耳ユズハのウインク","titleEn":"Catgirl Yuzuha's Wink with Camellias and a Full Moon","character":"ユズハ","tags":["オリジナル","ユズハ","猫耳","椿","満月","衣装"],"note":"頬杖をついて、ぱちっとウインクするうちの子・ユズハです。赤い椿と満月、ゴールドの飾り枠で華やかに仕上げました。","noteEn":"Yuzuha resting her chin on her hands and giving a playful wink, framed by red camellias, a full moon, and ornate gold borders.","tool":"ComfyUI","date":"2026.12.28","dateIso":"2026-12-28","rating":"general","collection":"yuzuha","span":"","image":"works/yuzuha-camellia-moon.webp","thumb":"works/yuzuha-camellia-moon-thumb.webp","width":800,"height":1600,"featured":false,"page":"p/yuzuha-camellia-moon.html","id":7},{"slug":"yuzuha-christmas-box","title":"プレゼント箱で眠るサンタユズハ","titleEn":"Santa Yuzuha Sleeping in a Gift Box","character":"ユズハ","tags":["オリジナル","ユズハ","冬","クリスマス","日常"],"note":"暖炉の灯りとツリーに照らされた部屋で、大きなプレゼント箱に丸まって眠るサンタ姿のユズハです。クッキーや寄り添う黒猫を添えて、静かで温かい聖夜の雰囲気を描きました。","noteEn":"Yuzuha in a Santa outfit curled up fast asleep inside a giant gift box, lit by a warm fireplace and Christmas tree. Paired with cookies and a napping black kitten for a cozy holiday night.","tool":"ComfyUI","date":"2026.12.24","dateIso":"2026-12-24","rating":"general","collection":"yuzuha","span":"wide","image":"works/yuzuha-christmas-box.webp","thumb":"works/yuzuha-christmas-box-thumb.webp","width":1067,"height":1600,"featured":false,"page":"p/yuzuha-christmas-box.html","id":9},{"slug":"yuzuha-sailor-crouch","title":"夕暮れ廊下のセーラー服ユズハ","titleEn":"Yuzuha in a Sailor Uniform at Dusk","character":"ユズハ","tags":["オリジナル","ユズハ","制服","衣装"],"note":"夕暮れの光が差し込む学校の廊下で、ローアングルから見上げるように描いたセーラー服のユズハです。逆光に透ける髪のハイライトと、少し得意げな微笑みにこだわりました。","noteEn":"A low-angle illustration of Yuzuha in a sailor uniform in a school hallway bathed in sunset light. Focusing on backlit hair highlights and a playful, confident smile.","tool":"ComfyUI","date":"2026.12.01","dateIso":"2026-12-01","rating":"swimsuit","collection":"yuzuha","span":"","image":"works/yuzuha-sailor-crouch.webp","thumb":"works/yuzuha-sailor-crouch-thumb.webp","width":1067,"height":1600,"featured":false,"page":"p/yuzuha-sailor-crouch.html","id":11}];
+const WORKS = [{"slug":"yuzuha-camellia-moon","title":"椿と満月、猫耳ユズハのウインク","titleEn":"Catgirl Yuzuha's Wink with Camellias and a Full Moon","character":"ユズハ","tags":["オリジナル","ユズハ","猫耳","椿","満月","衣装"],"note":"頬杖をついて、ぱちっとウインクするうちの子・ユズハです。赤い椿と満月、ゴールドの飾り枠で華やかに仕上げました。","noteEn":"Yuzuha resting her chin on her hands and giving a playful wink, framed by red camellias, a full moon, and ornate gold borders.","tool":"ComfyUI","date":"2026.12.28","dateIso":"2026-12-28","rating":"general","collection":"yuzuha","span":"","image":"works/yuzuha-camellia-moon.webp","thumb":"works/yuzuha-camellia-moon-thumb.webp","width":800,"height":1600,"featured":false,"page":"p/yuzuha-camellia-moon.html","id":6},{"slug":"yuzuha-christmas-box","title":"プレゼント箱で眠るサンタユズハ","titleEn":"Santa Yuzuha Sleeping in a Gift Box","character":"ユズハ","tags":["オリジナル","ユズハ","冬","クリスマス","日常"],"note":"暖炉の灯りとツリーに照らされた部屋で、大きなプレゼント箱に丸まって眠るサンタ姿のユズハです。クッキーや寄り添う黒猫を添えて、静かで温かい聖夜の雰囲気を描きました。","noteEn":"Yuzuha in a Santa outfit curled up fast asleep inside a giant gift box, lit by a warm fireplace and Christmas tree. Paired with cookies and a napping black kitten for a cozy holiday night.","tool":"ComfyUI","date":"2026.12.24","dateIso":"2026-12-24","rating":"general","collection":"yuzuha","span":"wide","image":"works/yuzuha-christmas-box.webp","thumb":"works/yuzuha-christmas-box-thumb.webp","width":1067,"height":1600,"featured":false,"page":"p/yuzuha-christmas-box.html","id":8},{"slug":"yuzuha-sailor-crouch","title":"夕暮れ廊下のセーラー服ユズハ","titleEn":"Yuzuha in a Sailor Uniform at Dusk","character":"ユズハ","tags":["オリジナル","ユズハ","制服","衣装"],"note":"夕暮れの光が差し込む学校の廊下で、ローアングルから見上げるように描いたセーラー服のユズハです。逆光に透ける髪のハイライトと、少し得意げな微笑みにこだわりました。","noteEn":"A low-angle illustration of Yuzuha in a sailor uniform in a school hallway bathed in sunset light. Focusing on backlit hair highlights and a playful, confident smile.","tool":"ComfyUI","date":"2026.12.01","dateIso":"2026-12-01","rating":"swimsuit","collection":"yuzuha","span":"","image":"works/yuzuha-sailor-crouch.webp","thumb":"works/yuzuha-sailor-crouch-thumb.webp","width":1067,"height":1600,"featured":false,"page":"p/yuzuha-sailor-crouch.html","id":10}];
 const I18N = window.UIN_I18N;
 let activeRating = 'general';
 let activeTag = 'すべて';
 let currentModalWork = null;
+let currentModalVariantIdx = 0;
 
 const ratingTabs = document.getElementById('ratingTabs');
 const ratingNote = document.getElementById('ratingNote');
@@ -168,6 +170,14 @@ function renderGrid() {
       card.appendChild(badge);
     }
 
+    if (w.variants && w.variants.length > 1) {
+      const vAlt = w.variants[1];
+      const vBadge = document.createElement('span');
+      vBadge.className = 'card-badge is-variant';
+      vBadge.textContent = I18N.t(vAlt.badge || vAlt.label, vAlt.badgeEn || vAlt.labelEn || vAlt.label);
+      card.appendChild(vBadge);
+    }
+
     const img = document.createElement('img');
     img.src = '../' + (w.thumb || w.image);
     img.alt = workTitle(w);
@@ -200,11 +210,40 @@ function renderGrid() {
 
 const modalBg = document.getElementById('modalBg');
 const modalImg = document.getElementById('modalImg');
-function openModal(w) {
+const modalVariants = document.getElementById('modalVariants');
+function renderModalVariant() {
+  const w = currentModalWork;
+  if (!w) return;
+  const list = (w.variants && w.variants.length > 1) ? w.variants : null;
+  const active = list ? (list[currentModalVariantIdx] || list[0]) : null;
+  const displayTitle = active ? I18N.t(active.title || w.title, active.titleEn || w.titleEn || w.title) : workTitle(w);
+  const displayNote = active ? I18N.t(active.note || w.note || '制作メモは準備中です。', active.noteEn || w.noteEn || w.note || 'Production notes coming soon.') : workNote(w);
+  modalImg.src = '../' + (active ? active.image : w.image);
+  modalImg.alt = displayTitle;
+  document.getElementById('modalTitle').textContent = displayTitle;
+  document.getElementById('modalNote').textContent = displayNote;
+  modalVariants.innerHTML = '';
+  if (list) {
+    modalVariants.hidden = false;
+    list.forEach((v, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = I18N.t(v.label, v.labelEn || v.label);
+      if (idx === currentModalVariantIdx) btn.classList.add('active');
+      btn.addEventListener('click', () => {
+        currentModalVariantIdx = idx;
+        renderModalVariant();
+      });
+      modalVariants.appendChild(btn);
+    });
+  } else {
+    modalVariants.hidden = true;
+  }
+}
+function openModal(w, keepVariant) {
+  if (!keepVariant || currentModalWork !== w) currentModalVariantIdx = 0;
   currentModalWork = w;
-  modalImg.src = '../' + w.image;
-  modalImg.alt = workTitle(w);
-  document.getElementById('modalTitle').textContent = workTitle(w);
+  renderModalVariant();
   const modalTags = document.getElementById('modalTags');
   modalTags.innerHTML = '';
   (w.tags || []).forEach(t => {
@@ -212,7 +251,6 @@ function openModal(w) {
     s.textContent = I18N.tag(t);
     modalTags.appendChild(s);
   });
-  document.getElementById('modalNote').textContent = workNote(w);
   const metaParts = [];
   if (w.tool) metaParts.push(I18N.t('制作環境: ', 'Tool: ') + w.tool);
   if (w.date) metaParts.push(w.date);
@@ -228,7 +266,7 @@ function refreshAll() {
   updateRatingNote();
   renderTagbar();
   renderGrid();
-  if (currentModalWork && modalBg.classList.contains('open')) openModal(currentModalWork);
+  if (currentModalWork && modalBg.classList.contains('open')) openModal(currentModalWork, true);
 }
 window.addEventListener('uin:langchange', refreshAll);
 refreshAll();

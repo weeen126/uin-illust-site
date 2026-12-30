@@ -15,7 +15,7 @@ height: 1600
 image: kunoichi-pixel-slash.webp
 thumb: kunoichi-pixel-slash-thumb.webp
 note_en: "A pixel art adaptation of the black-haired kunoichi against a magenta frame, preserving the bold silhouette and vivid palette in a retro sprite style."
-published: true
+published: false
 ---
 
 「マゼンタ背景の黒髪くノ一」をドット絵に落とし込んだ一枚です。元のシルエットや鮮やかな配色を保ちつつ、レトロゲーム風のドット表現に仕上げました。

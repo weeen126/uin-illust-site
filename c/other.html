@@ -50,6 +50,7 @@
     <div class="modal-figure"><img id="modalImg" src="" alt=""></div>
     <div class="modal-info">
       <h3 id="modalTitle"></h3>
+      <div class="variant-tabs" id="modalVariants" aria-label="表示の切り替え" hidden></div>
       <div class="tags" id="modalTags"></div>
       <p class="note" id="modalNote"></p>
       <div class="meta" id="modalMeta"></div>
@@ -60,11 +61,12 @@
 
 <script src="../assets/i18n.js"></script>
 <script>
-const WORKS = [{"slug":"kunoichi-blade-gaze","title":"刀越しの視線","titleEn":"Gaze Beyond the Blade","character":"くノ一","tags":["オリジナル","くノ一","忍者","黒髪","日本刀"],"note":"刃の向こうから、じっと狙いを定めるくノ一です。翠の瞳と、刀身に走る青い光の対比を意識して仕上げました。","noteEn":"A kunoichi taking aim from behind her katana blade, focusing on the contrast between her vivid teal eyes and the blue glint along the steel.","tool":"ComfyUI","date":"2026.12.30","dateIso":"2026-12-30","rating":"general","collection":"other","span":"","image":"works/kunoichi-blade-gaze.webp","thumb":"works/kunoichi-blade-gaze-thumb.webp","width":1067,"height":1600,"featured":false,"page":"p/kunoichi-blade-gaze.html","id":1},{"slug":"kunoichi-pixel-slash","title":"【ドット絵】マゼンタ背景のくノ一・一閃","titleEn":"Pixel Art Kunoichi: One Slash","character":"くノ一","tags":["オリジナル","くノ一","忍者","ドット絵","黒髪","日本刀"],"note":"「マゼンタ背景の黒髪くノ一」をドット絵に落とし込んだ一枚です。元のシルエットや鮮やかな配色を保ちつつ、レトロゲーム風のドット表現に仕上げました。","noteEn":"A pixel art adaptation of the black-haired kunoichi against a magenta frame, preserving the bold silhouette and vivid palette in a retro sprite style.","tool":"ComfyUI","date":"2026.12.30","dateIso":"2026-12-30","rating":"general","collection":"other","span":"","image":"works/kunoichi-pixel-slash.webp","thumb":"works/kunoichi-pixel-slash-thumb.webp","width":800,"height":1600,"featured":false,"page":"p/kunoichi-pixel-slash.html","id":2},{"slug":"kunoichi-magenta-frame","title":"マゼンタ背景の黒髪くノ一","titleEn":"Black-Haired Kunoichi Against a Magenta Frame","character":"くノ一","tags":["オリジナル","くノ一","忍者","黒髪","日本刀","マフラー"],"note":"鮮やかなマゼンタ背景の前に立つ、黒髪ロングのくノ一です。口元を覆う大きな黒マフラーとクールな視線、刀を後ろ手に構えたシルエットを意識しました。","noteEn":"A black-haired kunoichi standing before a vivid magenta frame, holding a katana behind her back with a cool gaze above a bulky black scarf.","tool":"ComfyUI","date":"2026.12.28","dateIso":"2026-12-28","rating":"general","collection":"other","span":"","image":"works/kunoichi-magenta-frame.webp","thumb":"works/kunoichi-magenta-frame-thumb.webp","width":800,"height":1600,"featured":false,"page":"p/kunoichi-magenta-frame.html","id":5}];
+const WORKS = [{"slug":"kunoichi-blade-gaze","title":"刀越しの視線","titleEn":"Gaze Beyond the Blade","character":"くノ一","tags":["オリジナル","くノ一","忍者","黒髪","日本刀"],"note":"刃の向こうから、じっと狙いを定めるくノ一です。翠の瞳と、刀身に走る青い光の対比を意識して仕上げました。","noteEn":"A kunoichi taking aim from behind her katana blade, focusing on the contrast between her vivid teal eyes and the blue glint along the steel.","tool":"ComfyUI","date":"2026.12.30","dateIso":"2026-12-30","rating":"general","collection":"other","span":"","image":"works/kunoichi-blade-gaze.webp","thumb":"works/kunoichi-blade-gaze-thumb.webp","width":1067,"height":1600,"featured":false,"page":"p/kunoichi-blade-gaze.html","id":1},{"slug":"kunoichi-magenta-frame","title":"マゼンタ背景の黒髪くノ一","titleEn":"Black-Haired Kunoichi Against a Magenta Frame","character":"くノ一","tags":["オリジナル","くノ一","忍者","黒髪","日本刀","マフラー"],"note":"鮮やかなマゼンタ背景の前に立つ、黒髪ロングのくノ一です。口元を覆う大きな黒マフラーとクールな視線、刀を後ろ手に構えたシルエットを意識しました。","noteEn":"A black-haired kunoichi standing before a vivid magenta frame, holding a katana behind her back with a cool gaze above a bulky black scarf.","tool":"ComfyUI","date":"2026.12.28","dateIso":"2026-12-28","rating":"general","collection":"other","span":"","image":"works/kunoichi-magenta-frame.webp","thumb":"works/kunoichi-magenta-frame-thumb.webp","width":800,"height":1600,"featured":false,"page":"p/kunoichi-magenta-frame.html","variants":[{"label":"通常版","labelEn":"Original","image":"works/kunoichi-magenta-frame.webp","thumb":"works/kunoichi-magenta-frame-thumb.webp","title":"マゼンタ背景の黒髪くノ一","titleEn":"Black-Haired Kunoichi Against a Magenta Frame","note":"鮮やかなマゼンタ背景の前に立つ、黒髪ロングのくノ一です。口元を覆う大きな黒マフラーとクールな視線、刀を後ろ手に構えたシルエットを意識しました。","noteEn":"A black-haired kunoichi standing before a vivid magenta frame, holding a katana behind her back with a cool gaze above a bulky black scarf."},{"label":"ドット絵版","labelEn":"Pixel Art","badge":"ドット絵あり","badgeEn":"Pixel Art","image":"works/kunoichi-pixel-slash.webp","thumb":"works/kunoichi-pixel-slash-thumb.webp","title":"【ドット絵】マゼンタ背景のくノ一・一閃","titleEn":"Pixel Art Kunoichi: One Slash","note":"「マゼンタ背景の黒髪くノ一」をドット絵に落とし込んだ一枚です。元のシルエットや鮮やかな配色を保ちつつ、レトロゲーム風のドット表現に仕上げました。","noteEn":"A pixel art adaptation of the black-haired kunoichi against a magenta frame, preserving the bold silhouette and vivid palette in a retro sprite style."}],"id":4}];
 const I18N = window.UIN_I18N;
 let activeRating = 'general';
 let activeTag = 'すべて';
 let currentModalWork = null;
+let currentModalVariantIdx = 0;
 
 const ratingTabs = document.getElementById('ratingTabs');
 const ratingNote = document.getElementById('ratingNote');
@@ -163,6 +165,14 @@ function renderGrid() {
       card.appendChild(badge);
     }
 
+    if (w.variants && w.variants.length > 1) {
+      const vAlt = w.variants[1];
+      const vBadge = document.createElement('span');
+      vBadge.className = 'card-badge is-variant';
+      vBadge.textContent = I18N.t(vAlt.badge || vAlt.label, vAlt.badgeEn || vAlt.labelEn || vAlt.label);
+      card.appendChild(vBadge);
+    }
+
     const img = document.createElement('img');
     img.src = '../' + (w.thumb || w.image);
     img.alt = workTitle(w);
@@ -195,11 +205,40 @@ function renderGrid() {
 
 const modalBg = document.getElementById('modalBg');
 const modalImg = document.getElementById('modalImg');
-function openModal(w) {
+const modalVariants = document.getElementById('modalVariants');
+function renderModalVariant() {
+  const w = currentModalWork;
+  if (!w) return;
+  const list = (w.variants && w.variants.length > 1) ? w.variants : null;
+  const active = list ? (list[currentModalVariantIdx] || list[0]) : null;
+  const displayTitle = active ? I18N.t(active.title || w.title, active.titleEn || w.titleEn || w.title) : workTitle(w);
+  const displayNote = active ? I18N.t(active.note || w.note || '制作メモは準備中です。', active.noteEn || w.noteEn || w.note || 'Production notes coming soon.') : workNote(w);
+  modalImg.src = '../' + (active ? active.image : w.image);
+  modalImg.alt = displayTitle;
+  document.getElementById('modalTitle').textContent = displayTitle;
+  document.getElementById('modalNote').textContent = displayNote;
+  modalVariants.innerHTML = '';
+  if (list) {
+    modalVariants.hidden = false;
+    list.forEach((v, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = I18N.t(v.label, v.labelEn || v.label);
+      if (idx === currentModalVariantIdx) btn.classList.add('active');
+      btn.addEventListener('click', () => {
+        currentModalVariantIdx = idx;
+        renderModalVariant();
+      });
+      modalVariants.appendChild(btn);
+    });
+  } else {
+    modalVariants.hidden = true;
+  }
+}
+function openModal(w, keepVariant) {
+  if (!keepVariant || currentModalWork !== w) currentModalVariantIdx = 0;
   currentModalWork = w;
-  modalImg.src = '../' + w.image;
-  modalImg.alt = workTitle(w);
-  document.getElementById('modalTitle').textContent = workTitle(w);
+  renderModalVariant();
   const modalTags = document.getElementById('modalTags');
   modalTags.innerHTML = '';
   (w.tags || []).forEach(t => {
@@ -207,7 +246,6 @@ function openModal(w) {
     s.textContent = I18N.tag(t);
     modalTags.appendChild(s);
   });
-  document.getElementById('modalNote').textContent = workNote(w);
   const metaParts = [];
   if (w.tool) metaParts.push(I18N.t('制作環境: ', 'Tool: ') + w.tool);
   if (w.date) metaParts.push(w.date);
@@ -223,7 +261,7 @@ function refreshAll() {
   updateRatingNote();
   renderTagbar();
   renderGrid();
-  if (currentModalWork && modalBg.classList.contains('open')) openModal(currentModalWork);
+  if (currentModalWork && modalBg.classList.contains('open')) openModal(currentModalWork, true);
 }
 window.addEventListener('uin:langchange', refreshAll);
 refreshAll();

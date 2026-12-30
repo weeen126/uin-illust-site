@@ -24,12 +24,13 @@
     <p class="breadcrumb"><a href="../c/other.html" data-i18n-en="← Back to Other">← その他の一覧へ戻る</a> ／ <a href="../index.html" data-i18n-en="Gallery">ギャラリー一覧</a></p>
     <div class="work-layout">
       <div class="work-frame">
-        <img src="../works/kunoichi-magenta-frame.webp" alt="マゼンタ背景の黒髪くノ一" width="800" height="1600">
+        <img id="workImg" src="../works/kunoichi-magenta-frame.webp" alt="マゼンタ背景の黒髪くノ一" width="800" height="1600">
+        <div class="variant-tabs" id="variantTabs" aria-label="表示の切り替え"><button type="button" data-variant-idx="0" class="active" data-i18n-en="Original">通常版</button><button type="button" data-variant-idx="1" data-i18n-en="Pixel Art">ドット絵版</button></div>
       </div>
       <div class="work-info">
-        <h1 data-i18n-en="Black-Haired Kunoichi Against a Magenta Frame">マゼンタ背景の黒髪くノ一</h1>
+        <h1 id="workTitle" data-i18n-en="Black-Haired Kunoichi Against a Magenta Frame">マゼンタ背景の黒髪くノ一</h1>
         <div class="work-tags"><span data-tag-ja="オリジナル">オリジナル</span><span data-tag-ja="くノ一">くノ一</span><span data-tag-ja="忍者">忍者</span><span data-tag-ja="黒髪">黒髪</span><span data-tag-ja="日本刀">日本刀</span><span data-tag-ja="マフラー">マフラー</span></div>
-        <p class="work-note" data-i18n-en="A black-haired kunoichi standing before a vivid magenta frame, holding a katana behind her back with a cool gaze above a bulky black scarf.">鮮やかなマゼンタ背景の前に立つ、黒髪ロングのくノ一です。口元を覆う大きな黒マフラーとクールな視線、刀を後ろ手に構えたシルエットを意識しました。</p>
+        <p id="workNote" class="work-note" data-i18n-en="A black-haired kunoichi standing before a vivid magenta frame, holding a katana behind her back with a cool gaze above a bulky black scarf.">鮮やかなマゼンタ背景の前に立つ、黒髪ロングのくノ一です。口元を覆う大きな黒マフラーとクールな視線、刀を後ろ手に構えたシルエットを意識しました。</p>
         <div class="work-meta"><dl><dt data-i18n-en="Character">キャラクター</dt><dd data-char-ja="くノ一">くノ一</dd><dt data-i18n-en="Category">区分</dt><dd data-i18n-en="All Ages">全年齢向け</dd><dt data-i18n-en="Tool">制作環境</dt><dd>ComfyUI</dd><dt data-i18n-en="Date">制作時期</dt><dd>2026.12.28</dd><dt data-i18n-en="Image Size">画像サイズ</dt><dd>800 × 1600 px</dd></dl></div>
         <p class="work-notice" data-i18n-en="※ Unauthorized reproduction, redistribution, and AI training are strictly prohibited. (No AI training)">※ 無断転載・再配布・AI学習への利用を禁止します。（No AI training）</p>
       </div>
@@ -42,6 +43,43 @@
 <footer><div class="wrap"><div data-i18n-en="© 2026 Uin&#39;s Illustration Book / Uin">© 2026 宇印のイラスト帳 / 宇IN（ウイン）</div><nav><a href="https://x.com/S0dRiypxTRl2Kxe" target="_blank" rel="noopener">X</a><a href="https://www.pixiv.net/users/779134" target="_blank" rel="noopener">pixiv</a><a href="https://bsky.app/profile/weeen127.bsky.social" target="_blank" rel="noopener">Bluesky</a><a href="../about.html" data-i18n-en="About">このサイトについて</a><a href="../privacy.html" data-i18n-en="Privacy Policy">プライバシーポリシー</a><a href="../contact.html" data-i18n-en="Contact">お問い合わせ</a></nav></div></footer>
 <script src="../assets/i18n.js"></script>
 <script>
+const VARIANTS = [{"label":"通常版","labelEn":"Original","image":"works/kunoichi-magenta-frame.webp","thumb":"works/kunoichi-magenta-frame-thumb.webp","title":"マゼンタ背景の黒髪くノ一","titleEn":"Black-Haired Kunoichi Against a Magenta Frame","note":"鮮やかなマゼンタ背景の前に立つ、黒髪ロングのくノ一です。口元を覆う大きな黒マフラーとクールな視線、刀を後ろ手に構えたシルエットを意識しました。","noteEn":"A black-haired kunoichi standing before a vivid magenta frame, holding a katana behind her back with a cool gaze above a bulky black scarf."},{"label":"ドット絵版","labelEn":"Pixel Art","badge":"ドット絵あり","badgeEn":"Pixel Art","image":"works/kunoichi-pixel-slash.webp","thumb":"works/kunoichi-pixel-slash-thumb.webp","title":"【ドット絵】マゼンタ背景のくノ一・一閃","titleEn":"Pixel Art Kunoichi: One Slash","note":"「マゼンタ背景の黒髪くノ一」をドット絵に落とし込んだ一枚です。元のシルエットや鮮やかな配色を保ちつつ、レトロゲーム風のドット表現に仕上げました。","noteEn":"A pixel art adaptation of the black-haired kunoichi against a magenta frame, preserving the bold silhouette and vivid palette in a retro sprite style."}];
+let activeVariantIdx = 0;
+function applyWorkVariant() {
+  if (!VARIANTS || !VARIANTS.length) return;
+  const I18N = window.UIN_I18N;
+  const v = VARIANTS[activeVariantIdx] || VARIANTS[0];
+  const imgEl = document.getElementById('workImg');
+  const titleEl = document.getElementById('workTitle');
+  const noteEl = document.getElementById('workNote');
+  const titleText = I18N ? I18N.t(v.title, v.titleEn || v.title) : v.title;
+  const noteText = I18N ? I18N.t(v.note, v.noteEn || v.note) : v.note;
+  if (imgEl) {
+    imgEl.src = '../' + v.image;
+    imgEl.alt = titleText;
+  }
+  if (titleEl) {
+    titleEl.dataset.i18nJa = v.title;
+    titleEl.dataset.i18nEn = v.titleEn || v.title;
+    titleEl.textContent = titleText;
+  }
+  if (noteEl) {
+    noteEl.dataset.i18nJa = v.note;
+    noteEl.dataset.i18nEn = v.noteEn || v.note;
+    noteEl.textContent = noteText;
+  }
+  document.querySelectorAll('#variantTabs button').forEach((btn, i) => {
+    btn.classList.toggle('active', i === activeVariantIdx);
+  });
+}
+if (VARIANTS && VARIANTS.length > 1) {
+  document.querySelectorAll('#variantTabs button').forEach((btn, i) => {
+    btn.addEventListener('click', () => {
+      activeVariantIdx = i;
+      applyWorkVariant();
+    });
+  });
+}
 function syncWorkMeta() {
   const I18N = window.UIN_I18N;
   if (!I18N) return;
@@ -51,6 +89,7 @@ function syncWorkMeta() {
   document.querySelectorAll('[data-char-ja]').forEach(el => {
     el.textContent = I18N.character(el.dataset.charJa);
   });
+  applyWorkVariant();
 }
 window.addEventListener('uin:langchange', syncWorkMeta);
 syncWorkMeta();

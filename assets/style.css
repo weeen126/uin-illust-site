@@ -164,6 +164,31 @@ nav.site-nav a:hover, nav.site-nav a.active{
   background: rgba(184, 62, 50, .92); color: #FFFFFF;
   padding: 2px 7px; border-radius: 2px;
 }
+.card-badge.is-variant{
+  left: auto; right: 8px;
+  background: rgba(0, 0, 0, .78);
+  border: 1px solid rgba(255, 255, 255, .22);
+  color: #F2F0EB;
+}
+.variant-tabs{
+  display: flex; gap: 8px; flex-wrap: wrap;
+  margin-top: 12px;
+}
+.modal-info .variant-tabs{
+  margin: 0 0 12px;
+}
+.variant-tabs button{
+  font-family: inherit; font-size: 12px; font-weight: 500;
+  color: var(--ink-soft);
+  background: var(--paper); border: 1px solid var(--line);
+  padding: 6px 14px; cursor: pointer; transition: all .2s;
+}
+.variant-tabs button:hover{
+  color: var(--ink); border-color: var(--ink-soft);
+}
+.variant-tabs button.active{
+  color: #FFFFFF; background: var(--accent-indigo-fill); border-color: var(--accent-indigo-fill);
+}
 .support-banner{
   background: var(--paper-light);
   border: 1px solid var(--line);

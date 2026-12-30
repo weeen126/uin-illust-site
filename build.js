@@ -284,7 +284,7 @@ function replaceMarker(html, name, replacement) {
 function detectCollection(data, tags, collections) {
   if (data.collection) return String(data.collection).trim().toLowerCase();
   const hay = [data.character || '', ...(tags || [])].join(' ');
-  if (hay.includes('宵花鏡') || hay.includes('鈴音')) return 'yoihana';
+  if (hay.includes('宵花鏡') || hay.includes('鈴音') || hay.includes('茶々') || hay.includes('巳琴')) return 'yoihana';
   if (hay.includes('ユズハ')) return 'yuzuha';
   if (hay.includes('アキナ')) return 'akina';
   if (collections.some(c => c.slug === 'other')) return 'other';

@@ -34,7 +34,12 @@
       <div class="count" id="galleryCount"></div>
     </div>
     <p class="gallery-notice" data-i18n-en="※ Unauthorized reproduction, redistribution, and AI training (using images for machine learning or image-generation datasets) are strictly prohibited.">※ 当サイトに掲載しているイラストの無断転載・再配布・AI学習（機械学習・画像生成モデルの学習データ等への利用）を禁止します。（No AI training / No unauthorized reproduction）</p>
-    
+    <div class="rating-tabs" id="ratingTabs" aria-label="表示区分の切り替え">
+      <button type="button" data-rating="general" class="active" data-i18n-en="All Ages">全年齢向け</button>
+      <button type="button" data-rating="swimsuit" data-i18n-en="Swimsuit &amp; Soft">水着・セクシー衣装</button>
+      <button type="button" data-rating="all" data-i18n-en="All">すべて表示</button>
+    </div>
+    <p class="rating-note" id="ratingNote"></p>
     <div class="tagbar" id="tagbar" aria-label="タグで絞り込み"></div>
     <div class="grid" id="grid"></div>
   </div>
@@ -60,7 +65,7 @@
 
 <script src="../assets/i18n.js"></script>
 <script>
-const WORKS = [{"slug":"yoihana-suzune","title":"椿茶屋の招き猫・鈴音（宵花鏡）","titleEn":"Suzune, the Camellia Teahouse Cat (Yoihana Kagami)","character":"鈴音","tags":["オリジナル","宵花鏡","鈴音","和風","メイド"],"note":"オリジナル企画『宵花鏡（よいはなががみ）』花鏡亭の黒猫娘・鈴音です。金縁の額縁から溢れる椿と満月を背景に、抹茶と三色団子を携えて迎える一枚に仕上げました。","noteEn":"Suzune, the black-cat attendant of Hanakagami-tei in the original Yoihana Kagami series. Framed by blooming camellias and a golden full moon, she greets guests with matcha tea and three-color dango.","tool":"ComfyUI","date":"2026.12.26","dateIso":"2026-12-26","rating":"general","collection":"yoihana","span":"tall","image":"works/yoihana-suzune.webp","thumb":"works/yoihana-suzune-thumb.webp","width":800,"height":1600,"featured":false,"page":"p/yoihana-suzune.html","id":1}];
+const WORKS = [{"slug":"yoihana-mikoto","title":"白牡丹の占い主・巳琴（宵花鏡）","titleEn":"Mikoto, the White Snake & Peony Fortune Teller (Yoihana Kagami)","character":"巳琴","tags":["オリジナル","宵花鏡","巳琴","白蛇","牡丹","和風","着物"],"note":"オリジナル企画『宵花鏡（よいはなががみ）』玄夜楼の薬師・占術師、巳琴（みこと）です。大輪の白牡丹と紅金の帯、右手に這う白蛇と扇の奥の微笑みで艶やかな雰囲気を目指しました。","noteEn":"Mikoto, the apothecary and diviner of Genyarou Pavilion in the original Yoihana Kagami series. Coiled with a white snake amid blooming white peonies, she hides a knowing smile behind her folding fan.","tool":"ComfyUI","date":"2026.12.30","dateIso":"2026-12-30","rating":"swimsuit","collection":"yoihana","span":"","image":"works/yoihana-mikoto.webp","thumb":"works/yoihana-mikoto-thumb.webp","width":800,"height":1600,"featured":false,"page":"p/yoihana-mikoto.html","id":3},{"slug":"yoihana-chacha","title":"紅葉帳場の化かし娘・茶々（宵花鏡）","titleEn":"Chacha, the Autumn Maple Tanuki Maid (Yoihana Kagami)","character":"茶々","tags":["オリジナル","宵花鏡","茶々","狸耳","和風","メイド","紅葉"],"note":"オリジナル企画『宵花鏡（よいはなががみ）』花鏡亭の帳場担当・紅葉帳場の化かし娘、茶々（ちゃちゃ）です。矢絣の着物にエプロン、紅葉舞う満月の下でニヤリと笑う八重歯がチャームポイントです。","noteEn":"Chacha, the sly bookkeeper of Hanakagami-tei in the original Yoihana Kagami series. A playful tanuki girl in a striped kasuri kimono and maid apron, resting her chin with a fang smirk amid autumn maples.","tool":"ComfyUI","date":"2026.12.28","dateIso":"2026-12-28","rating":"swimsuit","collection":"yoihana","span":"","image":"works/yoihana-chacha.webp","thumb":"works/yoihana-chacha-thumb.webp","width":800,"height":1600,"featured":false,"page":"p/yoihana-chacha.html","id":6},{"slug":"yoihana-suzune","title":"椿茶屋の招き猫・鈴音（宵花鏡）","titleEn":"Suzune, the Camellia Teahouse Cat (Yoihana Kagami)","character":"鈴音","tags":["オリジナル","宵花鏡","鈴音","和風","メイド"],"note":"オリジナル企画『宵花鏡（よいはなががみ）』花鏡亭の黒猫娘・鈴音です。金縁の額縁から溢れる椿と満月を背景に、抹茶と三色団子を携えて迎える一枚に仕上げました。","noteEn":"Suzune, the black-cat attendant of Hanakagami-tei in the original Yoihana Kagami series. Framed by blooming camellias and a golden full moon, she greets guests with matcha tea and three-color dango.","tool":"ComfyUI","date":"2026.12.26","dateIso":"2026-12-26","rating":"general","collection":"yoihana","span":"tall","image":"works/yoihana-suzune.webp","thumb":"works/yoihana-suzune-thumb.webp","width":800,"height":1600,"featured":false,"page":"p/yoihana-suzune.html","id":8}];
 const I18N = window.UIN_I18N;
 let activeRating = 'general';
 let activeTag = 'すべて';

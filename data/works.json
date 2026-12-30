@@ -1,5 +1,209 @@
 [
   {
+    "slug": "kunoichi-blade-gaze",
+    "title": "刀越しの視線",
+    "titleEn": "Gaze Beyond the Blade",
+    "character": "くノ一",
+    "tags": [
+      "オリジナル",
+      "くノ一",
+      "忍者",
+      "黒髪",
+      "日本刀"
+    ],
+    "note": "刃の向こうから、じっと狙いを定めるくノ一です。翠の瞳と、刀身に走る青い光の対比を意識して仕上げました。",
+    "noteEn": "A kunoichi taking aim from behind her katana blade, focusing on the contrast between her vivid teal eyes and the blue glint along the steel.",
+    "tool": "ComfyUI",
+    "date": "2026.12.30",
+    "dateIso": "2026-12-30",
+    "rating": "swimsuit",
+    "collection": "other",
+    "span": "",
+    "image": "works/kunoichi-blade-gaze.webp",
+    "thumb": "works/kunoichi-blade-gaze-thumb.webp",
+    "width": 1067,
+    "height": 1600,
+    "featured": false,
+    "page": "p/kunoichi-blade-gaze.html",
+    "id": 1
+  },
+  {
+    "slug": "kunoichi-pixel-slash",
+    "title": "【ドット絵】マゼンタ背景のくノ一・一閃",
+    "titleEn": "Pixel Art Kunoichi: One Slash",
+    "character": "くノ一",
+    "tags": [
+      "オリジナル",
+      "くノ一",
+      "忍者",
+      "ドット絵",
+      "黒髪",
+      "日本刀"
+    ],
+    "note": "「マゼンタ背景の黒髪くノ一」をドット絵に落とし込んだ一枚です。元のシルエットや鮮やかな配色を保ちつつ、レトロゲーム風のドット表現に仕上げました。",
+    "noteEn": "A pixel art adaptation of the black-haired kunoichi against a magenta frame, preserving the bold silhouette and vivid palette in a retro sprite style.",
+    "tool": "ComfyUI",
+    "date": "2026.12.30",
+    "dateIso": "2026-12-30",
+    "rating": "swimsuit",
+    "collection": "other",
+    "span": "",
+    "image": "works/kunoichi-pixel-slash.webp",
+    "thumb": "works/kunoichi-pixel-slash-thumb.webp",
+    "width": 800,
+    "height": 1600,
+    "featured": false,
+    "page": "p/kunoichi-pixel-slash.html",
+    "id": 2
+  },
+  {
+    "slug": "yoihana-mikoto",
+    "title": "白牡丹の占い主・巳琴（宵花鏡）",
+    "titleEn": "Mikoto, the White Snake & Peony Fortune Teller (Yoihana Kagami)",
+    "character": "巳琴",
+    "tags": [
+      "オリジナル",
+      "宵花鏡",
+      "巳琴",
+      "白蛇",
+      "牡丹",
+      "和風",
+      "着物"
+    ],
+    "note": "オリジナル企画『宵花鏡（よいはなががみ）』玄夜楼の薬師・占術師、巳琴（みこと）です。大輪の白牡丹と紅金の帯、右手に這う白蛇と扇の奥の微笑みで艶やかな雰囲気を目指しました。",
+    "noteEn": "Mikoto, the apothecary and diviner of Genyarou Pavilion in the original Yoihana Kagami series. Coiled with a white snake amid blooming white peonies, she hides a knowing smile behind her folding fan.",
+    "tool": "ComfyUI",
+    "date": "2026.12.30",
+    "dateIso": "2026-12-30",
+    "rating": "swimsuit",
+    "collection": "yoihana",
+    "span": "",
+    "image": "works/yoihana-mikoto.webp",
+    "thumb": "works/yoihana-mikoto-thumb.webp",
+    "width": 800,
+    "height": 1600,
+    "featured": false,
+    "page": "p/yoihana-mikoto.html",
+    "id": 3
+  },
+  {
+    "slug": "akina-nemophila-moon",
+    "title": "ネモフィラと三日月",
+    "titleEn": "Nemophila and the Crescent Moon",
+    "character": "アキナ",
+    "tags": [
+      "オリジナル",
+      "アキナ",
+      "眼鏡",
+      "ネモフィラ",
+      "三日月",
+      "衣装"
+    ],
+    "note": "ネモフィラの花畑と三日月を、金色の額縁に閉じ込めたアキナの一枚です。淡いブルーと白を基調に、繊細なレースと澄んだ眼差しを際立たせました。",
+    "noteEn": "Akina framed inside a golden border with blooming nemophila flowers and a crescent moon. Centered on soft blue and white tones to highlight delicate lace details and her calm gaze.",
+    "tool": "ComfyUI",
+    "date": "2026.12.29",
+    "dateIso": "2026-12-29",
+    "rating": "swimsuit",
+    "collection": "akina",
+    "span": "",
+    "image": "works/akina-nemophila-moon.webp",
+    "thumb": "works/akina-nemophila-moon-thumb.webp",
+    "width": 800,
+    "height": 1600,
+    "featured": false,
+    "page": "p/akina-nemophila-moon.html",
+    "id": 4
+  },
+  {
+    "slug": "kunoichi-magenta-frame",
+    "title": "マゼンタ背景の黒髪くノ一",
+    "titleEn": "Black-Haired Kunoichi Against a Magenta Frame",
+    "character": "くノ一",
+    "tags": [
+      "オリジナル",
+      "くノ一",
+      "忍者",
+      "黒髪",
+      "日本刀",
+      "マフラー"
+    ],
+    "note": "鮮やかなマゼンタ背景の前に立つ、黒髪ロングのくノ一です。口元を覆う大きな黒マフラーとクールな視線、刀を後ろ手に構えたシルエットを意識しました。",
+    "noteEn": "A black-haired kunoichi standing before a vivid magenta frame, holding a katana behind her back with a cool gaze above a bulky black scarf.",
+    "tool": "ComfyUI",
+    "date": "2026.12.28",
+    "dateIso": "2026-12-28",
+    "rating": "swimsuit",
+    "collection": "other",
+    "span": "",
+    "image": "works/kunoichi-magenta-frame.webp",
+    "thumb": "works/kunoichi-magenta-frame-thumb.webp",
+    "width": 800,
+    "height": 1600,
+    "featured": false,
+    "page": "p/kunoichi-magenta-frame.html",
+    "id": 5
+  },
+  {
+    "slug": "yoihana-chacha",
+    "title": "紅葉帳場の化かし娘・茶々（宵花鏡）",
+    "titleEn": "Chacha, the Autumn Maple Tanuki Maid (Yoihana Kagami)",
+    "character": "茶々",
+    "tags": [
+      "オリジナル",
+      "宵花鏡",
+      "茶々",
+      "狸耳",
+      "和風",
+      "メイド",
+      "紅葉"
+    ],
+    "note": "オリジナル企画『宵花鏡（よいはなががみ）』花鏡亭の帳場担当・紅葉帳場の化かし娘、茶々（ちゃちゃ）です。矢絣の着物にエプロン、紅葉舞う満月の下でニヤリと笑う八重歯がチャームポイントです。",
+    "noteEn": "Chacha, the sly bookkeeper of Hanakagami-tei in the original Yoihana Kagami series. A playful tanuki girl in a striped kasuri kimono and maid apron, resting her chin with a fang smirk amid autumn maples.",
+    "tool": "ComfyUI",
+    "date": "2026.12.28",
+    "dateIso": "2026-12-28",
+    "rating": "swimsuit",
+    "collection": "yoihana",
+    "span": "",
+    "image": "works/yoihana-chacha.webp",
+    "thumb": "works/yoihana-chacha-thumb.webp",
+    "width": 800,
+    "height": 1600,
+    "featured": false,
+    "page": "p/yoihana-chacha.html",
+    "id": 6
+  },
+  {
+    "slug": "yuzuha-camellia-moon",
+    "title": "椿と満月、猫耳ユズハのウインク",
+    "titleEn": "Catgirl Yuzuha's Wink with Camellias and a Full Moon",
+    "character": "ユズハ",
+    "tags": [
+      "オリジナル",
+      "ユズハ",
+      "猫耳",
+      "椿",
+      "満月",
+      "衣装"
+    ],
+    "note": "頬杖をついて、ぱちっとウインクするうちの子・ユズハです。赤い椿と満月、ゴールドの飾り枠で華やかに仕上げました。",
+    "noteEn": "Yuzuha resting her chin on her hands and giving a playful wink, framed by red camellias, a full moon, and ornate gold borders.",
+    "tool": "ComfyUI",
+    "date": "2026.12.28",
+    "dateIso": "2026-12-28",
+    "rating": "swimsuit",
+    "collection": "yuzuha",
+    "span": "",
+    "image": "works/yuzuha-camellia-moon.webp",
+    "thumb": "works/yuzuha-camellia-moon-thumb.webp",
+    "width": 800,
+    "height": 1600,
+    "featured": false,
+    "page": "p/yuzuha-camellia-moon.html",
+    "id": 7
+  },
+  {
     "slug": "yoihana-suzune",
     "title": "椿茶屋の招き猫・鈴音（宵花鏡）",
     "titleEn": "Suzune, the Camellia Teahouse Cat (Yoihana Kagami)",
@@ -25,7 +229,7 @@
     "height": 1600,
     "featured": false,
     "page": "p/yoihana-suzune.html",
-    "id": 1
+    "id": 8
   },
   {
     "slug": "yuzuha-christmas-box",
@@ -53,7 +257,7 @@
     "height": 1600,
     "featured": false,
     "page": "p/yuzuha-christmas-box.html",
-    "id": 2
+    "id": 9
   },
   {
     "slug": "akina-winter-maid",
@@ -81,7 +285,7 @@
     "height": 1600,
     "featured": false,
     "page": "p/akina-winter-maid.html",
-    "id": 3
+    "id": 10
   },
   {
     "slug": "yuzuha-sailor-crouch",
@@ -108,7 +312,7 @@
     "height": 1600,
     "featured": false,
     "page": "p/yuzuha-sailor-crouch.html",
-    "id": 4
+    "id": 11
   },
   {
     "slug": "akina-train-reading",
@@ -135,7 +339,7 @@
     "height": 1600,
     "featured": false,
     "page": "p/akina-train-reading.html",
-    "id": 5
+    "id": 12
   },
   {
     "slug": "akina-sakura-miko",
@@ -162,7 +366,7 @@
     "height": 1600,
     "featured": false,
     "page": "p/akina-sakura-miko.html",
-    "id": 6
+    "id": 13
   },
   {
     "slug": "akina-track-break",
@@ -189,6 +393,6 @@
     "height": 1600,
     "featured": false,
     "page": "p/akina-track-break.html",
-    "id": 7
+    "id": 14
   }
 ]

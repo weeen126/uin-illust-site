@@ -18,13 +18,35 @@
     '体操服': 'Gym Wear',
     '年賀状': 'New Year',
     'ファンタジー': 'Fantasy',
-    '夜空': 'Night Sky'
+    '夜空': 'Night Sky',
+    'くノ一': 'Kunoichi',
+    '忍者': 'Ninja',
+    '黒髪': 'Black Hair',
+    '日本刀': 'Katana',
+    'マフラー': 'Scarf',
+    '茶々': 'Chacha',
+    '狸耳': 'Tanuki Ears',
+    '紅葉': 'Autumn Leaves',
+    '猫耳': 'Cat Ears',
+    '椿': 'Camellia',
+    '満月': 'Full Moon',
+    '眼鏡': 'Glasses',
+    'ネモフィラ': 'Nemophila',
+    '三日月': 'Crescent Moon',
+    'ドット絵': 'Pixel Art',
+    '巳琴': 'Mikoto',
+    '白蛇': 'White Snake',
+    '牡丹': 'Peony',
+    '着物': 'Kimono'
   };
 
   const CHAR_MAP = {
     'ユズハ': 'Yuzuha',
     'アキナ': 'Akina',
     '鈴音': 'Suzune',
+    '茶々': 'Chacha',
+    '巳琴': 'Mikoto',
+    'くノ一': 'Kunoichi',
     'ユズハ・アキナ': 'Yuzuha & Akina'
   };
 

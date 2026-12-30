@@ -127,14 +127,15 @@
       {
         "label": "ドット絵版",
         "labelEn": "Pixel Art",
-        "badge": "ドット絵あり",
-        "badgeEn": "Pixel Art",
+        "badge": "動画・ドット絵",
+        "badgeEn": "Video & Pixel",
         "image": "works/kunoichi-pixel-slash.webp",
         "thumb": "works/kunoichi-pixel-slash-thumb.webp",
+        "video": "works/kunoichi-pixel-slash.mp4",
         "title": "【ドット絵】マゼンタ背景のくノ一・一閃",
         "titleEn": "Pixel Art Kunoichi: One Slash",
-        "note": "「マゼンタ背景の黒髪くノ一」をドット絵に落とし込んだ一枚です。元のシルエットや鮮やかな配色を保ちつつ、レトロゲーム風のドット表現に仕上げました。",
-        "noteEn": "A pixel art adaptation of the black-haired kunoichi against a magenta frame, preserving the bold silhouette and vivid palette in a retro sprite style."
+        "note": "「マゼンタ背景の黒髪くノ一」をドット絵化し、刀を振り下ろすループアニメーションに仕上げました（音声オンでレトロな効果音も流れます）。動画の再生後に静止画のドット絵へ切り替わります。",
+        "noteEn": "A pixel art adaptation of the black-haired kunoichi with a katana-slash animation (unmute for retro 8-bit sound effects). Switches to the static pixel art after the video finishes."
       }
     ],
     "id": 4

@@ -47,7 +47,7 @@
 <div class="modal-bg" id="modalBg" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
   <div class="modal">
     <button class="modal-close" id="modalClose" aria-label="Close">×</button>
-    <div class="modal-figure"><img id="modalImg" src="" alt=""></div>
+    <div class="modal-figure"><img id="modalImg" src="" alt=""><video id="modalVideo" controls muted playsinline preload="metadata" hidden></video></div>
     <div class="modal-info">
       <h3 id="modalTitle"></h3>
       <div class="variant-tabs" id="modalVariants" aria-label="表示の切り替え" hidden></div>
@@ -67,6 +67,7 @@ let activeRating = 'general';
 let activeTag = 'すべて';
 let currentModalWork = null;
 let currentModalVariantIdx = 0;
+let currentModalMediaMode = 'image';
 
 const ratingTabs = document.getElementById('ratingTabs');
 const ratingNote = document.getElementById('ratingNote');
@@ -205,8 +206,67 @@ function renderGrid() {
 
 const modalBg = document.getElementById('modalBg');
 const modalImg = document.getElementById('modalImg');
+const modalVideo = document.getElementById('modalVideo');
 const modalVariants = document.getElementById('modalVariants');
-function renderModalVariant() {
+function stopModalVideo() {
+  modalVideo.pause();
+  modalVideo.currentTime = 0;
+  modalVideo.hidden = true;
+}
+function applyModalMediaMode(mode, shouldPlay) {
+  const w = currentModalWork;
+  const list = w && w.variants && w.variants.length > 1 ? w.variants : null;
+  const active = list ? (list[currentModalVariantIdx] || list[0]) : null;
+  const hasVideo = !!(active && active.video);
+  currentModalMediaMode = (hasVideo && mode === 'video') ? 'video' : 'image';
+  const toggleBtn = modalVariants.querySelector('.variant-media-toggle');
+  if (currentModalMediaMode === 'video') {
+    const targetSrc = '../' + active.video;
+    if (modalVideo.getAttribute('src') !== targetSrc) {
+      modalVideo.setAttribute('src', targetSrc);
+    }
+    modalVideo.poster = '../' + active.image;
+    modalImg.hidden = true;
+    modalVideo.hidden = false;
+    if (shouldPlay) {
+      modalVideo.currentTime = 0;
+      const p = modalVideo.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(() => {
+          if (currentModalMediaMode === 'video' && modalVideo.paused) {
+            // Autoplay blocked: keep controls visible so user can press play
+          }
+        });
+      }
+    }
+    if (toggleBtn) {
+      toggleBtn.hidden = false;
+      toggleBtn.textContent = I18N.t('静止画で見る', 'Show Still');
+    }
+  } else {
+    stopModalVideo();
+    modalImg.hidden = false;
+    if (toggleBtn) {
+      if (hasVideo) {
+        toggleBtn.hidden = false;
+        toggleBtn.textContent = I18N.t('動画を再生', 'Play Video');
+      } else {
+        toggleBtn.hidden = true;
+      }
+    }
+  }
+}
+modalVideo.addEventListener('ended', () => {
+  if (modalBg.classList.contains('open') && currentModalMediaMode === 'video') {
+    applyModalMediaMode('image', false);
+  }
+});
+modalVideo.addEventListener('error', () => {
+  if (currentModalMediaMode === 'video') {
+    applyModalMediaMode('image', false);
+  }
+});
+function renderModalVariant(preserveMedia) {
   const w = currentModalWork;
   if (!w) return;
   const list = (w.variants && w.variants.length > 1) ? w.variants : null;
@@ -226,19 +286,36 @@ function renderModalVariant() {
       btn.textContent = I18N.t(v.label, v.labelEn || v.label);
       if (idx === currentModalVariantIdx) btn.classList.add('active');
       btn.addEventListener('click', () => {
+        if (idx === currentModalVariantIdx) return;
         currentModalVariantIdx = idx;
-        renderModalVariant();
+        renderModalVariant(false);
       });
       modalVariants.appendChild(btn);
     });
+    const toggleBtn = document.createElement('button');
+    toggleBtn.type = 'button';
+    toggleBtn.className = 'variant-media-toggle';
+    toggleBtn.hidden = true;
+    toggleBtn.addEventListener('click', () => {
+      if (currentModalMediaMode === 'video') {
+        applyModalMediaMode('image', false);
+      } else {
+        applyModalMediaMode('video', true);
+      }
+    });
+    modalVariants.appendChild(toggleBtn);
   } else {
     modalVariants.hidden = true;
   }
+  const hasVideo = !!(active && active.video);
+  const nextMode = preserveMedia ? currentModalMediaMode : (hasVideo ? 'video' : 'image');
+  applyModalMediaMode(nextMode, !preserveMedia && nextMode === 'video');
 }
 function openModal(w, keepVariant) {
-  if (!keepVariant || currentModalWork !== w) currentModalVariantIdx = 0;
+  const preserve = !!(keepVariant && currentModalWork === w);
+  if (!preserve) currentModalVariantIdx = 0;
   currentModalWork = w;
-  renderModalVariant();
+  renderModalVariant(preserve);
   const modalTags = document.getElementById('modalTags');
   modalTags.innerHTML = '';
   (w.tags || []).forEach(t => {
@@ -253,9 +330,14 @@ function openModal(w, keepVariant) {
   document.getElementById('modalPageLink').href = '../' + w.page;
   modalBg.classList.add('open');
 }
-document.getElementById('modalClose').addEventListener('click', () => { modalBg.classList.remove('open'); currentModalWork = null; });
-modalBg.addEventListener('click', (e) => { if (e.target === modalBg) { modalBg.classList.remove('open'); currentModalWork = null; } });
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { modalBg.classList.remove('open'); currentModalWork = null; } });
+function closeModal() {
+  stopModalVideo();
+  modalBg.classList.remove('open');
+  currentModalWork = null;
+}
+document.getElementById('modalClose').addEventListener('click', closeModal);
+modalBg.addEventListener('click', (e) => { if (e.target === modalBg) closeModal(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
 
 function refreshAll() {
   updateRatingNote();

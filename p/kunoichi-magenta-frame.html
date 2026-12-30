@@ -25,7 +25,8 @@
     <div class="work-layout">
       <div class="work-frame">
         <img id="workImg" src="../works/kunoichi-magenta-frame.webp" alt="マゼンタ背景の黒髪くノ一" width="800" height="1600">
-        <div class="variant-tabs" id="variantTabs" aria-label="表示の切り替え"><button type="button" data-variant-idx="0" class="active" data-i18n-en="Original">通常版</button><button type="button" data-variant-idx="1" data-i18n-en="Pixel Art">ドット絵版</button></div>
+        <video id="workVideo" controls muted playsinline preload="metadata" hidden></video>
+        <div class="variant-tabs" id="variantTabs" aria-label="表示の切り替え"><button type="button" data-variant-idx="0" class="active" data-i18n-en="Original">通常版</button><button type="button" data-variant-idx="1" data-i18n-en="Pixel Art">ドット絵版</button><button type="button" class="variant-media-toggle" id="workMediaToggle" hidden></button></div>
       </div>
       <div class="work-info">
         <h1 id="workTitle" data-i18n-en="Black-Haired Kunoichi Against a Magenta Frame">マゼンタ背景の黒髪くノ一</h1>
@@ -43,20 +44,81 @@
 <footer><div class="wrap"><div data-i18n-en="© 2026 Uin&#39;s Illustration Book / Uin">© 2026 宇印のイラスト帳 / 宇IN（ウイン）</div><nav><a href="https://x.com/S0dRiypxTRl2Kxe" target="_blank" rel="noopener">X</a><a href="https://www.pixiv.net/users/779134" target="_blank" rel="noopener">pixiv</a><a href="https://bsky.app/profile/weeen127.bsky.social" target="_blank" rel="noopener">Bluesky</a><a href="../about.html" data-i18n-en="About">このサイトについて</a><a href="../privacy.html" data-i18n-en="Privacy Policy">プライバシーポリシー</a><a href="../contact.html" data-i18n-en="Contact">お問い合わせ</a></nav></div></footer>
 <script src="../assets/i18n.js"></script>
 <script>
-const VARIANTS = [{"label":"通常版","labelEn":"Original","image":"works/kunoichi-magenta-frame.webp","thumb":"works/kunoichi-magenta-frame-thumb.webp","title":"マゼンタ背景の黒髪くノ一","titleEn":"Black-Haired Kunoichi Against a Magenta Frame","note":"鮮やかなマゼンタ背景の前に立つ、黒髪ロングのくノ一です。口元を覆う大きな黒マフラーとクールな視線、刀を後ろ手に構えたシルエットを意識しました。","noteEn":"A black-haired kunoichi standing before a vivid magenta frame, holding a katana behind her back with a cool gaze above a bulky black scarf."},{"label":"ドット絵版","labelEn":"Pixel Art","badge":"ドット絵あり","badgeEn":"Pixel Art","image":"works/kunoichi-pixel-slash.webp","thumb":"works/kunoichi-pixel-slash-thumb.webp","title":"【ドット絵】マゼンタ背景のくノ一・一閃","titleEn":"Pixel Art Kunoichi: One Slash","note":"「マゼンタ背景の黒髪くノ一」をドット絵に落とし込んだ一枚です。元のシルエットや鮮やかな配色を保ちつつ、レトロゲーム風のドット表現に仕上げました。","noteEn":"A pixel art adaptation of the black-haired kunoichi against a magenta frame, preserving the bold silhouette and vivid palette in a retro sprite style."}];
+const VARIANTS = [{"label":"通常版","labelEn":"Original","image":"works/kunoichi-magenta-frame.webp","thumb":"works/kunoichi-magenta-frame-thumb.webp","title":"マゼンタ背景の黒髪くノ一","titleEn":"Black-Haired Kunoichi Against a Magenta Frame","note":"鮮やかなマゼンタ背景の前に立つ、黒髪ロングのくノ一です。口元を覆う大きな黒マフラーとクールな視線、刀を後ろ手に構えたシルエットを意識しました。","noteEn":"A black-haired kunoichi standing before a vivid magenta frame, holding a katana behind her back with a cool gaze above a bulky black scarf."},{"label":"ドット絵版","labelEn":"Pixel Art","badge":"動画・ドット絵","badgeEn":"Video & Pixel","image":"works/kunoichi-pixel-slash.webp","thumb":"works/kunoichi-pixel-slash-thumb.webp","video":"works/kunoichi-pixel-slash.mp4","title":"【ドット絵】マゼンタ背景のくノ一・一閃","titleEn":"Pixel Art Kunoichi: One Slash","note":"「マゼンタ背景の黒髪くノ一」をドット絵化し、刀を振り下ろすループアニメーションに仕上げました（音声オンでレトロな効果音も流れます）。動画の再生後に静止画のドット絵へ切り替わります。","noteEn":"A pixel art adaptation of the black-haired kunoichi with a katana-slash animation (unmute for retro 8-bit sound effects). Switches to the static pixel art after the video finishes."}];
 let activeVariantIdx = 0;
-function applyWorkVariant() {
+let activeMediaMode = 'image';
+const workImgEl = document.getElementById('workImg');
+const workVideoEl = document.getElementById('workVideo');
+const workMediaToggleEl = document.getElementById('workMediaToggle');
+function applyWorkMediaMode(mode, shouldPlay) {
+  const I18N = window.UIN_I18N;
+  const v = VARIANTS && VARIANTS.length ? (VARIANTS[activeVariantIdx] || VARIANTS[0]) : null;
+  const hasVideo = !!(v && v.video);
+  activeMediaMode = (hasVideo && mode === 'video') ? 'video' : 'image';
+  if (activeMediaMode === 'video' && workVideoEl) {
+    const targetSrc = '../' + v.video;
+    if (workVideoEl.getAttribute('src') !== targetSrc) {
+      workVideoEl.setAttribute('src', targetSrc);
+    }
+    workVideoEl.poster = '../' + v.image;
+    if (workImgEl) workImgEl.hidden = true;
+    workVideoEl.hidden = false;
+    if (shouldPlay) {
+      workVideoEl.currentTime = 0;
+      const p = workVideoEl.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(() => {});
+      }
+    }
+    if (workMediaToggleEl) {
+      workMediaToggleEl.hidden = false;
+      workMediaToggleEl.textContent = I18N ? I18N.t('静止画で見る', 'Show Still') : '静止画で見る';
+    }
+  } else {
+    if (workVideoEl) {
+      workVideoEl.pause();
+      workVideoEl.currentTime = 0;
+      workVideoEl.hidden = true;
+    }
+    if (workImgEl) workImgEl.hidden = false;
+    if (workMediaToggleEl) {
+      if (hasVideo) {
+        workMediaToggleEl.hidden = false;
+        workMediaToggleEl.textContent = I18N ? I18N.t('動画を再生', 'Play Video') : '動画を再生';
+      } else {
+        workMediaToggleEl.hidden = true;
+      }
+    }
+  }
+}
+if (workVideoEl) {
+  workVideoEl.addEventListener('ended', () => {
+    if (activeMediaMode === 'video') applyWorkMediaMode('image', false);
+  });
+  workVideoEl.addEventListener('error', () => {
+    if (activeMediaMode === 'video') applyWorkMediaMode('image', false);
+  });
+}
+if (workMediaToggleEl) {
+  workMediaToggleEl.addEventListener('click', () => {
+    if (activeMediaMode === 'video') {
+      applyWorkMediaMode('image', false);
+    } else {
+      applyWorkMediaMode('video', true);
+    }
+  });
+}
+function applyWorkVariant(preserveMedia) {
   if (!VARIANTS || !VARIANTS.length) return;
   const I18N = window.UIN_I18N;
   const v = VARIANTS[activeVariantIdx] || VARIANTS[0];
-  const imgEl = document.getElementById('workImg');
   const titleEl = document.getElementById('workTitle');
   const noteEl = document.getElementById('workNote');
   const titleText = I18N ? I18N.t(v.title, v.titleEn || v.title) : v.title;
   const noteText = I18N ? I18N.t(v.note, v.noteEn || v.note) : v.note;
-  if (imgEl) {
-    imgEl.src = '../' + v.image;
-    imgEl.alt = titleText;
+  if (workImgEl) {
+    workImgEl.src = '../' + v.image;
+    workImgEl.alt = titleText;
   }
   if (titleEl) {
     titleEl.dataset.i18nJa = v.title;
@@ -68,15 +130,18 @@ function applyWorkVariant() {
     noteEl.dataset.i18nEn = v.noteEn || v.note;
     noteEl.textContent = noteText;
   }
-  document.querySelectorAll('#variantTabs button').forEach((btn, i) => {
+  document.querySelectorAll('#variantTabs button[data-variant-idx]').forEach((btn, i) => {
     btn.classList.toggle('active', i === activeVariantIdx);
   });
+  const nextMode = preserveMedia ? activeMediaMode : (v.video ? 'video' : 'image');
+  applyWorkMediaMode(nextMode, !preserveMedia && nextMode === 'video');
 }
 if (VARIANTS && VARIANTS.length > 1) {
-  document.querySelectorAll('#variantTabs button').forEach((btn, i) => {
+  document.querySelectorAll('#variantTabs button[data-variant-idx]').forEach((btn, i) => {
     btn.addEventListener('click', () => {
+      if (i === activeVariantIdx) return;
       activeVariantIdx = i;
-      applyWorkVariant();
+      applyWorkVariant(false);
     });
   });
 }
@@ -89,7 +154,7 @@ function syncWorkMeta() {
   document.querySelectorAll('[data-char-ja]').forEach(el => {
     el.textContent = I18N.character(el.dataset.charJa);
   });
-  applyWorkVariant();
+  applyWorkVariant(true);
 }
 window.addEventListener('uin:langchange', syncWorkMeta);
 syncWorkMeta();

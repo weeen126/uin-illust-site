@@ -47,7 +47,7 @@
 <div class="modal-bg" id="modalBg" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
   <div class="modal">
     <button class="modal-close" id="modalClose" aria-label="Close">×</button>
-    <div class="modal-figure"><img id="modalImg" src="" alt=""></div>
+    <div class="modal-figure"><img id="modalImg" src="" alt=""><video id="modalVideo" controls muted playsinline preload="metadata" hidden></video></div>
     <div class="modal-info">
       <h3 id="modalTitle"></h3>
       <div class="variant-tabs" id="modalVariants" aria-label="表示の切り替え" hidden></div>
@@ -61,12 +61,13 @@
 
 <script src="../assets/i18n.js"></script>
 <script>
-const WORKS = [{"slug":"kunoichi-blade-gaze","title":"刀越しの視線","titleEn":"Gaze Beyond the Blade","character":"くノ一","tags":["オリジナル","くノ一","忍者","黒髪","日本刀"],"note":"刃の向こうから、じっと狙いを定めるくノ一です。翠の瞳と、刀身に走る青い光の対比を意識して仕上げました。","noteEn":"A kunoichi taking aim from behind her katana blade, focusing on the contrast between her vivid teal eyes and the blue glint along the steel.","tool":"ComfyUI","date":"2026.12.30","dateIso":"2026-12-30","rating":"general","collection":"other","span":"","image":"works/kunoichi-blade-gaze.webp","thumb":"works/kunoichi-blade-gaze-thumb.webp","width":1067,"height":1600,"featured":false,"page":"p/kunoichi-blade-gaze.html","id":1},{"slug":"kunoichi-magenta-frame","title":"マゼンタ背景の黒髪くノ一","titleEn":"Black-Haired Kunoichi Against a Magenta Frame","character":"くノ一","tags":["オリジナル","くノ一","忍者","黒髪","日本刀","マフラー"],"note":"鮮やかなマゼンタ背景の前に立つ、黒髪ロングのくノ一です。口元を覆う大きな黒マフラーとクールな視線、刀を後ろ手に構えたシルエットを意識しました。","noteEn":"A black-haired kunoichi standing before a vivid magenta frame, holding a katana behind her back with a cool gaze above a bulky black scarf.","tool":"ComfyUI","date":"2026.12.28","dateIso":"2026-12-28","rating":"general","collection":"other","span":"","image":"works/kunoichi-magenta-frame.webp","thumb":"works/kunoichi-magenta-frame-thumb.webp","width":800,"height":1600,"featured":false,"page":"p/kunoichi-magenta-frame.html","variants":[{"label":"通常版","labelEn":"Original","image":"works/kunoichi-magenta-frame.webp","thumb":"works/kunoichi-magenta-frame-thumb.webp","title":"マゼンタ背景の黒髪くノ一","titleEn":"Black-Haired Kunoichi Against a Magenta Frame","note":"鮮やかなマゼンタ背景の前に立つ、黒髪ロングのくノ一です。口元を覆う大きな黒マフラーとクールな視線、刀を後ろ手に構えたシルエットを意識しました。","noteEn":"A black-haired kunoichi standing before a vivid magenta frame, holding a katana behind her back with a cool gaze above a bulky black scarf."},{"label":"ドット絵版","labelEn":"Pixel Art","badge":"ドット絵あり","badgeEn":"Pixel Art","image":"works/kunoichi-pixel-slash.webp","thumb":"works/kunoichi-pixel-slash-thumb.webp","title":"【ドット絵】マゼンタ背景のくノ一・一閃","titleEn":"Pixel Art Kunoichi: One Slash","note":"「マゼンタ背景の黒髪くノ一」をドット絵に落とし込んだ一枚です。元のシルエットや鮮やかな配色を保ちつつ、レトロゲーム風のドット表現に仕上げました。","noteEn":"A pixel art adaptation of the black-haired kunoichi against a magenta frame, preserving the bold silhouette and vivid palette in a retro sprite style."}],"id":4}];
+const WORKS = [{"slug":"kunoichi-blade-gaze","title":"刀越しの視線","titleEn":"Gaze Beyond the Blade","character":"くノ一","tags":["オリジナル","くノ一","忍者","黒髪","日本刀"],"note":"刃の向こうから、じっと狙いを定めるくノ一です。翠の瞳と、刀身に走る青い光の対比を意識して仕上げました。","noteEn":"A kunoichi taking aim from behind her katana blade, focusing on the contrast between her vivid teal eyes and the blue glint along the steel.","tool":"ComfyUI","date":"2026.12.30","dateIso":"2026-12-30","rating":"general","collection":"other","span":"","image":"works/kunoichi-blade-gaze.webp","thumb":"works/kunoichi-blade-gaze-thumb.webp","width":1067,"height":1600,"featured":false,"page":"p/kunoichi-blade-gaze.html","id":1},{"slug":"kunoichi-magenta-frame","title":"マゼンタ背景の黒髪くノ一","titleEn":"Black-Haired Kunoichi Against a Magenta Frame","character":"くノ一","tags":["オリジナル","くノ一","忍者","黒髪","日本刀","マフラー"],"note":"鮮やかなマゼンタ背景の前に立つ、黒髪ロングのくノ一です。口元を覆う大きな黒マフラーとクールな視線、刀を後ろ手に構えたシルエットを意識しました。","noteEn":"A black-haired kunoichi standing before a vivid magenta frame, holding a katana behind her back with a cool gaze above a bulky black scarf.","tool":"ComfyUI","date":"2026.12.28","dateIso":"2026-12-28","rating":"general","collection":"other","span":"","image":"works/kunoichi-magenta-frame.webp","thumb":"works/kunoichi-magenta-frame-thumb.webp","width":800,"height":1600,"featured":false,"page":"p/kunoichi-magenta-frame.html","variants":[{"label":"通常版","labelEn":"Original","image":"works/kunoichi-magenta-frame.webp","thumb":"works/kunoichi-magenta-frame-thumb.webp","title":"マゼンタ背景の黒髪くノ一","titleEn":"Black-Haired Kunoichi Against a Magenta Frame","note":"鮮やかなマゼンタ背景の前に立つ、黒髪ロングのくノ一です。口元を覆う大きな黒マフラーとクールな視線、刀を後ろ手に構えたシルエットを意識しました。","noteEn":"A black-haired kunoichi standing before a vivid magenta frame, holding a katana behind her back with a cool gaze above a bulky black scarf."},{"label":"ドット絵版","labelEn":"Pixel Art","badge":"動画・ドット絵","badgeEn":"Video & Pixel","image":"works/kunoichi-pixel-slash.webp","thumb":"works/kunoichi-pixel-slash-thumb.webp","video":"works/kunoichi-pixel-slash.mp4","title":"【ドット絵】マゼンタ背景のくノ一・一閃","titleEn":"Pixel Art Kunoichi: One Slash","note":"「マゼンタ背景の黒髪くノ一」をドット絵化し、刀を振り下ろすループアニメーションに仕上げました（音声オンでレトロな効果音も流れます）。動画の再生後に静止画のドット絵へ切り替わります。","noteEn":"A pixel art adaptation of the black-haired kunoichi with a katana-slash animation (unmute for retro 8-bit sound effects). Switches to the static pixel art after the video finishes."}],"id":4}];
 const I18N = window.UIN_I18N;
 let activeRating = 'general';
 let activeTag = 'すべて';
 let currentModalWork = null;
 let currentModalVariantIdx = 0;
+let currentModalMediaMode = 'image';
 
 const ratingTabs = document.getElementById('ratingTabs');
 const ratingNote = document.getElementById('ratingNote');
@@ -205,8 +206,67 @@ function renderGrid() {
 
 const modalBg = document.getElementById('modalBg');
 const modalImg = document.getElementById('modalImg');
+const modalVideo = document.getElementById('modalVideo');
 const modalVariants = document.getElementById('modalVariants');
-function renderModalVariant() {
+function stopModalVideo() {
+  modalVideo.pause();
+  modalVideo.currentTime = 0;
+  modalVideo.hidden = true;
+}
+function applyModalMediaMode(mode, shouldPlay) {
+  const w = currentModalWork;
+  const list = w && w.variants && w.variants.length > 1 ? w.variants : null;
+  const active = list ? (list[currentModalVariantIdx] || list[0]) : null;
+  const hasVideo = !!(active && active.video);
+  currentModalMediaMode = (hasVideo && mode === 'video') ? 'video' : 'image';
+  const toggleBtn = modalVariants.querySelector('.variant-media-toggle');
+  if (currentModalMediaMode === 'video') {
+    const targetSrc = '../' + active.video;
+    if (modalVideo.getAttribute('src') !== targetSrc) {
+      modalVideo.setAttribute('src', targetSrc);
+    }
+    modalVideo.poster = '../' + active.image;
+    modalImg.hidden = true;
+    modalVideo.hidden = false;
+    if (shouldPlay) {
+      modalVideo.currentTime = 0;
+      const p = modalVideo.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(() => {
+          if (currentModalMediaMode === 'video' && modalVideo.paused) {
+            // Autoplay blocked: keep controls visible so user can press play
+          }
+        });
+      }
+    }
+    if (toggleBtn) {
+      toggleBtn.hidden = false;
+      toggleBtn.textContent = I18N.t('静止画で見る', 'Show Still');
+    }
+  } else {
+    stopModalVideo();
+    modalImg.hidden = false;
+    if (toggleBtn) {
+      if (hasVideo) {
+        toggleBtn.hidden = false;
+        toggleBtn.textContent = I18N.t('動画を再生', 'Play Video');
+      } else {
+        toggleBtn.hidden = true;
+      }
+    }
+  }
+}
+modalVideo.addEventListener('ended', () => {
+  if (modalBg.classList.contains('open') && currentModalMediaMode === 'video') {
+    applyModalMediaMode('image', false);
+  }
+});
+modalVideo.addEventListener('error', () => {
+  if (currentModalMediaMode === 'video') {
+    applyModalMediaMode('image', false);
+  }
+});
+function renderModalVariant(preserveMedia) {
   const w = currentModalWork;
   if (!w) return;
   const list = (w.variants && w.variants.length > 1) ? w.variants : null;
@@ -226,19 +286,36 @@ function renderModalVariant() {
       btn.textContent = I18N.t(v.label, v.labelEn || v.label);
       if (idx === currentModalVariantIdx) btn.classList.add('active');
       btn.addEventListener('click', () => {
+        if (idx === currentModalVariantIdx) return;
         currentModalVariantIdx = idx;
-        renderModalVariant();
+        renderModalVariant(false);
       });
       modalVariants.appendChild(btn);
     });
+    const toggleBtn = document.createElement('button');
+    toggleBtn.type = 'button';
+    toggleBtn.className = 'variant-media-toggle';
+    toggleBtn.hidden = true;
+    toggleBtn.addEventListener('click', () => {
+      if (currentModalMediaMode === 'video') {
+        applyModalMediaMode('image', false);
+      } else {
+        applyModalMediaMode('video', true);
+      }
+    });
+    modalVariants.appendChild(toggleBtn);
   } else {
     modalVariants.hidden = true;
   }
+  const hasVideo = !!(active && active.video);
+  const nextMode = preserveMedia ? currentModalMediaMode : (hasVideo ? 'video' : 'image');
+  applyModalMediaMode(nextMode, !preserveMedia && nextMode === 'video');
 }
 function openModal(w, keepVariant) {
-  if (!keepVariant || currentModalWork !== w) currentModalVariantIdx = 0;
+  const preserve = !!(keepVariant && currentModalWork === w);
+  if (!preserve) currentModalVariantIdx = 0;
   currentModalWork = w;
-  renderModalVariant();
+  renderModalVariant(preserve);
   const modalTags = document.getElementById('modalTags');
   modalTags.innerHTML = '';
   (w.tags || []).forEach(t => {
@@ -253,9 +330,14 @@ function openModal(w, keepVariant) {
   document.getElementById('modalPageLink').href = '../' + w.page;
   modalBg.classList.add('open');
 }
-document.getElementById('modalClose').addEventListener('click', () => { modalBg.classList.remove('open'); currentModalWork = null; });
-modalBg.addEventListener('click', (e) => { if (e.target === modalBg) { modalBg.classList.remove('open'); currentModalWork = null; } });
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { modalBg.classList.remove('open'); currentModalWork = null; } });
+function closeModal() {
+  stopModalVideo();
+  modalBg.classList.remove('open');
+  currentModalWork = null;
+}
+document.getElementById('modalClose').addEventListener('click', closeModal);
+modalBg.addEventListener('click', (e) => { if (e.target === modalBg) closeModal(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
 
 function refreshAll() {
   updateRatingNote();

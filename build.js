@@ -411,7 +411,7 @@ ${buildFooterHtml(config, '../')}
 <div class="modal-bg" id="modalBg" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
   <div class="modal">
     <button class="modal-close" id="modalClose" aria-label="Close">×</button>
-    <div class="modal-figure"><img id="modalImg" src="" alt=""></div>
+    <div class="modal-figure"><img id="modalImg" src="" alt=""><video id="modalVideo" controls muted playsinline preload="metadata" hidden></video></div>
     <div class="modal-info">
       <h3 id="modalTitle"></h3>
       <div class="variant-tabs" id="modalVariants" aria-label="表示の切り替え" hidden></div>
@@ -431,6 +431,7 @@ let activeRating = '${defaultRating}';
 let activeTag = 'すべて';
 let currentModalWork = null;
 let currentModalVariantIdx = 0;
+let currentModalMediaMode = 'image';
 
 const ratingTabs = document.getElementById('ratingTabs');
 const ratingNote = document.getElementById('ratingNote');
@@ -569,8 +570,67 @@ function renderGrid() {
 
 const modalBg = document.getElementById('modalBg');
 const modalImg = document.getElementById('modalImg');
+const modalVideo = document.getElementById('modalVideo');
 const modalVariants = document.getElementById('modalVariants');
-function renderModalVariant() {
+function stopModalVideo() {
+  modalVideo.pause();
+  modalVideo.currentTime = 0;
+  modalVideo.hidden = true;
+}
+function applyModalMediaMode(mode, shouldPlay) {
+  const w = currentModalWork;
+  const list = w && w.variants && w.variants.length > 1 ? w.variants : null;
+  const active = list ? (list[currentModalVariantIdx] || list[0]) : null;
+  const hasVideo = !!(active && active.video);
+  currentModalMediaMode = (hasVideo && mode === 'video') ? 'video' : 'image';
+  const toggleBtn = modalVariants.querySelector('.variant-media-toggle');
+  if (currentModalMediaMode === 'video') {
+    const targetSrc = '../' + active.video;
+    if (modalVideo.getAttribute('src') !== targetSrc) {
+      modalVideo.setAttribute('src', targetSrc);
+    }
+    modalVideo.poster = '../' + active.image;
+    modalImg.hidden = true;
+    modalVideo.hidden = false;
+    if (shouldPlay) {
+      modalVideo.currentTime = 0;
+      const p = modalVideo.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(() => {
+          if (currentModalMediaMode === 'video' && modalVideo.paused) {
+            // Autoplay blocked: keep controls visible so user can press play
+          }
+        });
+      }
+    }
+    if (toggleBtn) {
+      toggleBtn.hidden = false;
+      toggleBtn.textContent = I18N.t('静止画で見る', 'Show Still');
+    }
+  } else {
+    stopModalVideo();
+    modalImg.hidden = false;
+    if (toggleBtn) {
+      if (hasVideo) {
+        toggleBtn.hidden = false;
+        toggleBtn.textContent = I18N.t('動画を再生', 'Play Video');
+      } else {
+        toggleBtn.hidden = true;
+      }
+    }
+  }
+}
+modalVideo.addEventListener('ended', () => {
+  if (modalBg.classList.contains('open') && currentModalMediaMode === 'video') {
+    applyModalMediaMode('image', false);
+  }
+});
+modalVideo.addEventListener('error', () => {
+  if (currentModalMediaMode === 'video') {
+    applyModalMediaMode('image', false);
+  }
+});
+function renderModalVariant(preserveMedia) {
   const w = currentModalWork;
   if (!w) return;
   const list = (w.variants && w.variants.length > 1) ? w.variants : null;
@@ -590,19 +650,36 @@ function renderModalVariant() {
       btn.textContent = I18N.t(v.label, v.labelEn || v.label);
       if (idx === currentModalVariantIdx) btn.classList.add('active');
       btn.addEventListener('click', () => {
+        if (idx === currentModalVariantIdx) return;
         currentModalVariantIdx = idx;
-        renderModalVariant();
+        renderModalVariant(false);
       });
       modalVariants.appendChild(btn);
     });
+    const toggleBtn = document.createElement('button');
+    toggleBtn.type = 'button';
+    toggleBtn.className = 'variant-media-toggle';
+    toggleBtn.hidden = true;
+    toggleBtn.addEventListener('click', () => {
+      if (currentModalMediaMode === 'video') {
+        applyModalMediaMode('image', false);
+      } else {
+        applyModalMediaMode('video', true);
+      }
+    });
+    modalVariants.appendChild(toggleBtn);
   } else {
     modalVariants.hidden = true;
   }
+  const hasVideo = !!(active && active.video);
+  const nextMode = preserveMedia ? currentModalMediaMode : (hasVideo ? 'video' : 'image');
+  applyModalMediaMode(nextMode, !preserveMedia && nextMode === 'video');
 }
 function openModal(w, keepVariant) {
-  if (!keepVariant || currentModalWork !== w) currentModalVariantIdx = 0;
+  const preserve = !!(keepVariant && currentModalWork === w);
+  if (!preserve) currentModalVariantIdx = 0;
   currentModalWork = w;
-  renderModalVariant();
+  renderModalVariant(preserve);
   const modalTags = document.getElementById('modalTags');
   modalTags.innerHTML = '';
   (w.tags || []).forEach(t => {
@@ -617,9 +694,14 @@ function openModal(w, keepVariant) {
   document.getElementById('modalPageLink').href = '../' + w.page;
   modalBg.classList.add('open');
 }
-document.getElementById('modalClose').addEventListener('click', () => { modalBg.classList.remove('open'); currentModalWork = null; });
-modalBg.addEventListener('click', (e) => { if (e.target === modalBg) { modalBg.classList.remove('open'); currentModalWork = null; } });
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { modalBg.classList.remove('open'); currentModalWork = null; } });
+function closeModal() {
+  stopModalVideo();
+  modalBg.classList.remove('open');
+  currentModalWork = null;
+}
+document.getElementById('modalClose').addEventListener('click', closeModal);
+modalBg.addEventListener('click', (e) => { if (e.target === modalBg) closeModal(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
 
 function refreshAll() {
   updateRatingNote();
@@ -703,7 +785,7 @@ function renderWorkPage(w, prevWork, nextWork, config, colObj) {
   const pageTitleEn = `${titleEn}｜${config.siteNameEn || config.siteName}`;
   const hasVariants = Array.isArray(w.variants) && w.variants.length > 1;
   const variantTabsHtml = hasVariants
-    ? `<div class="variant-tabs" id="variantTabs" aria-label="表示の切り替え">${w.variants.map((v, i) => `<button type="button" data-variant-idx="${i}"${i === 0 ? ' class="active"' : ''} data-i18n-en="${escapeHtml(v.labelEn || v.label)}">${escapeHtml(v.label)}</button>`).join('')}</div>`
+    ? `<div class="variant-tabs" id="variantTabs" aria-label="表示の切り替え">${w.variants.map((v, i) => `<button type="button" data-variant-idx="${i}"${i === 0 ? ' class="active"' : ''} data-i18n-en="${escapeHtml(v.labelEn || v.label)}">${escapeHtml(v.label)}</button>`).join('')}<button type="button" class="variant-media-toggle" id="workMediaToggle" hidden></button></div>`
     : '';
   const variantsJson = hasVariants ? JSON.stringify(w.variants).replace(/</g, '\\u003c') : 'null';
   return `<!DOCTYPE html>
@@ -733,6 +815,7 @@ ${buildHeaderHtml(config, '../', 'home')}
     <div class="work-layout">
       <div class="work-frame">
         <img id="workImg" src="../${escapeHtml(w.image)}" alt="${escapeHtml(w.title)}"${w.width ? ` width="${w.width}"` : ''}${w.height ? ` height="${w.height}"` : ''}>
+        <video id="workVideo" controls muted playsinline preload="metadata" hidden></video>
         ${variantTabsHtml}
       </div>
       <div class="work-info">
@@ -753,18 +836,79 @@ ${buildFooterHtml(config, '../')}
 <script>
 const VARIANTS = ${variantsJson};
 let activeVariantIdx = 0;
-function applyWorkVariant() {
+let activeMediaMode = 'image';
+const workImgEl = document.getElementById('workImg');
+const workVideoEl = document.getElementById('workVideo');
+const workMediaToggleEl = document.getElementById('workMediaToggle');
+function applyWorkMediaMode(mode, shouldPlay) {
+  const I18N = window.UIN_I18N;
+  const v = VARIANTS && VARIANTS.length ? (VARIANTS[activeVariantIdx] || VARIANTS[0]) : null;
+  const hasVideo = !!(v && v.video);
+  activeMediaMode = (hasVideo && mode === 'video') ? 'video' : 'image';
+  if (activeMediaMode === 'video' && workVideoEl) {
+    const targetSrc = '../' + v.video;
+    if (workVideoEl.getAttribute('src') !== targetSrc) {
+      workVideoEl.setAttribute('src', targetSrc);
+    }
+    workVideoEl.poster = '../' + v.image;
+    if (workImgEl) workImgEl.hidden = true;
+    workVideoEl.hidden = false;
+    if (shouldPlay) {
+      workVideoEl.currentTime = 0;
+      const p = workVideoEl.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(() => {});
+      }
+    }
+    if (workMediaToggleEl) {
+      workMediaToggleEl.hidden = false;
+      workMediaToggleEl.textContent = I18N ? I18N.t('静止画で見る', 'Show Still') : '静止画で見る';
+    }
+  } else {
+    if (workVideoEl) {
+      workVideoEl.pause();
+      workVideoEl.currentTime = 0;
+      workVideoEl.hidden = true;
+    }
+    if (workImgEl) workImgEl.hidden = false;
+    if (workMediaToggleEl) {
+      if (hasVideo) {
+        workMediaToggleEl.hidden = false;
+        workMediaToggleEl.textContent = I18N ? I18N.t('動画を再生', 'Play Video') : '動画を再生';
+      } else {
+        workMediaToggleEl.hidden = true;
+      }
+    }
+  }
+}
+if (workVideoEl) {
+  workVideoEl.addEventListener('ended', () => {
+    if (activeMediaMode === 'video') applyWorkMediaMode('image', false);
+  });
+  workVideoEl.addEventListener('error', () => {
+    if (activeMediaMode === 'video') applyWorkMediaMode('image', false);
+  });
+}
+if (workMediaToggleEl) {
+  workMediaToggleEl.addEventListener('click', () => {
+    if (activeMediaMode === 'video') {
+      applyWorkMediaMode('image', false);
+    } else {
+      applyWorkMediaMode('video', true);
+    }
+  });
+}
+function applyWorkVariant(preserveMedia) {
   if (!VARIANTS || !VARIANTS.length) return;
   const I18N = window.UIN_I18N;
   const v = VARIANTS[activeVariantIdx] || VARIANTS[0];
-  const imgEl = document.getElementById('workImg');
   const titleEl = document.getElementById('workTitle');
   const noteEl = document.getElementById('workNote');
   const titleText = I18N ? I18N.t(v.title, v.titleEn || v.title) : v.title;
   const noteText = I18N ? I18N.t(v.note, v.noteEn || v.note) : v.note;
-  if (imgEl) {
-    imgEl.src = '../' + v.image;
-    imgEl.alt = titleText;
+  if (workImgEl) {
+    workImgEl.src = '../' + v.image;
+    workImgEl.alt = titleText;
   }
   if (titleEl) {
     titleEl.dataset.i18nJa = v.title;
@@ -776,15 +920,18 @@ function applyWorkVariant() {
     noteEl.dataset.i18nEn = v.noteEn || v.note;
     noteEl.textContent = noteText;
   }
-  document.querySelectorAll('#variantTabs button').forEach((btn, i) => {
+  document.querySelectorAll('#variantTabs button[data-variant-idx]').forEach((btn, i) => {
     btn.classList.toggle('active', i === activeVariantIdx);
   });
+  const nextMode = preserveMedia ? activeMediaMode : (v.video ? 'video' : 'image');
+  applyWorkMediaMode(nextMode, !preserveMedia && nextMode === 'video');
 }
 if (VARIANTS && VARIANTS.length > 1) {
-  document.querySelectorAll('#variantTabs button').forEach((btn, i) => {
+  document.querySelectorAll('#variantTabs button[data-variant-idx]').forEach((btn, i) => {
     btn.addEventListener('click', () => {
+      if (i === activeVariantIdx) return;
       activeVariantIdx = i;
-      applyWorkVariant();
+      applyWorkVariant(false);
     });
   });
 }
@@ -797,7 +944,7 @@ function syncWorkMeta() {
   document.querySelectorAll('[data-char-ja]').forEach(el => {
     el.textContent = I18N.character(el.dataset.charJa);
   });
-  applyWorkVariant();
+  applyWorkVariant(true);
 }
 window.addEventListener('uin:langchange', syncWorkMeta);
 syncWorkMeta();
@@ -932,6 +1079,9 @@ function main() {
         const vThumb = data.variant_thumb && files.includes(path.basename(data.variant_thumb))
           ? path.basename(data.variant_thumb)
           : vImg;
+        const vVideoFile = data.variant_video && files.includes(path.basename(data.variant_video))
+          ? path.basename(data.variant_video)
+          : '';
         variants.push({
           label: data.variant_default_label || '通常版',
           labelEn: data.variant_default_label_en || 'Original',
@@ -949,6 +1099,7 @@ function main() {
           badgeEn: data.variant_badge_en || data.variant_label_en || 'Variant',
           image: `works/${vImg}`,
           thumb: `works/${vThumb}`,
+          ...(vVideoFile ? { video: `works/${vVideoFile}` } : {}),
           title: data.variant_title || title,
           titleEn: data.variant_title_en || titleEn,
           note: data.variant_note || note,

@@ -25,6 +25,7 @@
     <div class="work-layout">
       <div class="work-frame">
         <img id="workImg" src="../works/akina-nemophila-moon.webp" alt="ネモフィラと三日月" width="800" height="1600">
+        <video id="workVideo" controls muted playsinline preload="metadata" hidden></video>
         
       </div>
       <div class="work-info">
@@ -45,18 +46,79 @@
 <script>
 const VARIANTS = null;
 let activeVariantIdx = 0;
-function applyWorkVariant() {
+let activeMediaMode = 'image';
+const workImgEl = document.getElementById('workImg');
+const workVideoEl = document.getElementById('workVideo');
+const workMediaToggleEl = document.getElementById('workMediaToggle');
+function applyWorkMediaMode(mode, shouldPlay) {
+  const I18N = window.UIN_I18N;
+  const v = VARIANTS && VARIANTS.length ? (VARIANTS[activeVariantIdx] || VARIANTS[0]) : null;
+  const hasVideo = !!(v && v.video);
+  activeMediaMode = (hasVideo && mode === 'video') ? 'video' : 'image';
+  if (activeMediaMode === 'video' && workVideoEl) {
+    const targetSrc = '../' + v.video;
+    if (workVideoEl.getAttribute('src') !== targetSrc) {
+      workVideoEl.setAttribute('src', targetSrc);
+    }
+    workVideoEl.poster = '../' + v.image;
+    if (workImgEl) workImgEl.hidden = true;
+    workVideoEl.hidden = false;
+    if (shouldPlay) {
+      workVideoEl.currentTime = 0;
+      const p = workVideoEl.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(() => {});
+      }
+    }
+    if (workMediaToggleEl) {
+      workMediaToggleEl.hidden = false;
+      workMediaToggleEl.textContent = I18N ? I18N.t('静止画で見る', 'Show Still') : '静止画で見る';
+    }
+  } else {
+    if (workVideoEl) {
+      workVideoEl.pause();
+      workVideoEl.currentTime = 0;
+      workVideoEl.hidden = true;
+    }
+    if (workImgEl) workImgEl.hidden = false;
+    if (workMediaToggleEl) {
+      if (hasVideo) {
+        workMediaToggleEl.hidden = false;
+        workMediaToggleEl.textContent = I18N ? I18N.t('動画を再生', 'Play Video') : '動画を再生';
+      } else {
+        workMediaToggleEl.hidden = true;
+      }
+    }
+  }
+}
+if (workVideoEl) {
+  workVideoEl.addEventListener('ended', () => {
+    if (activeMediaMode === 'video') applyWorkMediaMode('image', false);
+  });
+  workVideoEl.addEventListener('error', () => {
+    if (activeMediaMode === 'video') applyWorkMediaMode('image', false);
+  });
+}
+if (workMediaToggleEl) {
+  workMediaToggleEl.addEventListener('click', () => {
+    if (activeMediaMode === 'video') {
+      applyWorkMediaMode('image', false);
+    } else {
+      applyWorkMediaMode('video', true);
+    }
+  });
+}
+function applyWorkVariant(preserveMedia) {
   if (!VARIANTS || !VARIANTS.length) return;
   const I18N = window.UIN_I18N;
   const v = VARIANTS[activeVariantIdx] || VARIANTS[0];
-  const imgEl = document.getElementById('workImg');
   const titleEl = document.getElementById('workTitle');
   const noteEl = document.getElementById('workNote');
   const titleText = I18N ? I18N.t(v.title, v.titleEn || v.title) : v.title;
   const noteText = I18N ? I18N.t(v.note, v.noteEn || v.note) : v.note;
-  if (imgEl) {
-    imgEl.src = '../' + v.image;
-    imgEl.alt = titleText;
+  if (workImgEl) {
+    workImgEl.src = '../' + v.image;
+    workImgEl.alt = titleText;
   }
   if (titleEl) {
     titleEl.dataset.i18nJa = v.title;
@@ -68,15 +130,18 @@ function applyWorkVariant() {
     noteEl.dataset.i18nEn = v.noteEn || v.note;
     noteEl.textContent = noteText;
   }
-  document.querySelectorAll('#variantTabs button').forEach((btn, i) => {
+  document.querySelectorAll('#variantTabs button[data-variant-idx]').forEach((btn, i) => {
     btn.classList.toggle('active', i === activeVariantIdx);
   });
+  const nextMode = preserveMedia ? activeMediaMode : (v.video ? 'video' : 'image');
+  applyWorkMediaMode(nextMode, !preserveMedia && nextMode === 'video');
 }
 if (VARIANTS && VARIANTS.length > 1) {
-  document.querySelectorAll('#variantTabs button').forEach((btn, i) => {
+  document.querySelectorAll('#variantTabs button[data-variant-idx]').forEach((btn, i) => {
     btn.addEventListener('click', () => {
+      if (i === activeVariantIdx) return;
       activeVariantIdx = i;
-      applyWorkVariant();
+      applyWorkVariant(false);
     });
   });
 }
@@ -89,7 +154,7 @@ function syncWorkMeta() {
   document.querySelectorAll('[data-char-ja]').forEach(el => {
     el.textContent = I18N.character(el.dataset.charJa);
   });
-  applyWorkVariant();
+  applyWorkVariant(true);
 }
 window.addEventListener('uin:langchange', syncWorkMeta);
 syncWorkMeta();

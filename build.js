@@ -597,7 +597,23 @@ refreshAll();
 `;
 }
 
-function syncStaticPage(fileName, config, activePage, collectionsHtml) {
+function buildHeroFigureHtml(featured) {
+  if (!featured) {
+    return '<a class="hero-figure" id="heroFigure" href="#gallery"><img id="heroImg" src="" alt=""><div class="cap"><small id="heroSmall">FEATURED</small><div class="title" id="heroTitle"></div></div></a>';
+  }
+  const titleEn = featured.titleEn || featured.title;
+  return `<a class="hero-figure" id="heroFigure" href="${escapeHtml(featured.page || '#gallery')}"><img id="heroImg" src="${escapeHtml(featured.image)}" alt="${escapeHtml(featured.title)}"><div class="cap"><small id="heroSmall">FEATURED</small><div class="title" id="heroTitle" data-i18n-en="${escapeHtml(titleEn)}">${escapeHtml(featured.title)}</div></div></a>`;
+}
+
+function buildLatestHtml(featured) {
+  if (!featured) return '<div class="t" id="latestTitle"></div>';
+  const title = featured.date ? `${featured.title}（${featured.date}）` : featured.title;
+  const titleEnBase = featured.titleEn || featured.title;
+  const titleEn = featured.date ? `${titleEnBase} (${featured.date})` : titleEnBase;
+  return `<div class="t" id="latestTitle" data-i18n-en="${escapeHtml(titleEn)}">${escapeHtml(title)}</div>`;
+}
+
+function syncStaticPage(fileName, config, activePage, collectionsHtml, featuredWork) {
   const filePath = path.join(ROOT, fileName);
   if (!fs.existsSync(filePath)) return;
   let html = fs.readFileSync(filePath, 'utf-8');
@@ -607,6 +623,10 @@ function syncStaticPage(fileName, config, activePage, collectionsHtml) {
   html = replaceMarker(html, 'AD_MID', buildAdUnit(config, 'mid', 'general'));
   if (collectionsHtml !== undefined) {
     html = replaceMarker(html, 'COLLECTIONS', collectionsHtml);
+  }
+  if (featuredWork !== undefined) {
+    html = replaceMarker(html, 'HERO_FIGURE', buildHeroFigureHtml(featuredWork));
+    html = replaceMarker(html, 'LATEST', buildLatestHtml(featuredWork));
   }
   html = replaceMarker(html, 'SUPPORT_BANNER', buildSupportBanner(config));
   html = replaceMarker(html, 'CONTACT_BLOCK', buildContactBlock(config));
@@ -881,9 +901,16 @@ function main() {
 
   // 静的ページのマーカー同期
   const collectionsHtml = buildCollectionsGridHtml(collections, works);
+  const featuredWork = works.find(w => (w.rating || 'general') === 'general') || works[0] || null;
   ['index.html', 'about.html', 'privacy.html', 'contact.html'].forEach(f => {
     const key = f === 'index.html' ? 'home' : f.replace('.html', '');
-    syncStaticPage(f, config, key, f === 'index.html' ? collectionsHtml : undefined);
+    syncStaticPage(
+      f,
+      config,
+      key,
+      f === 'index.html' ? collectionsHtml : undefined,
+      f === 'index.html' ? featuredWork : undefined
+    );
   });
 
   writeSitemapAndRobots(works, collections, config);
